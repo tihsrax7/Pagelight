@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #f3efe4;
+  --color-paper-2: #e9e3d3;
+  --color-ink: #121212;
+  --color-lime: #c4f23a;
+  --color-signal: #ff4f1f;
+  --color-sky: #3d6bff;
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-display), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image: radial-gradient(rgba(18, 18, 18, 0.13) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Hard-edged buttons with an offset shadow */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--color-ink);
+  padding: 0.7rem 1.1rem;
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transition: transform 0.08s, box-shadow 0.08s;
+  user-select: none;
+}
+.btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.marker {
+  background: linear-gradient(transparent 55%, var(--color-lime) 55%, var(--color-lime) 92%, transparent 92%);
+  padding: 0 0.1em;
+}
+
+/* Glowing hotspot */
+.hotspot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 9999px;
+  background: var(--color-lime);
+  border: 2.5px solid var(--color-ink);
+  box-shadow: 0 0 0 0 rgba(196, 242, 58, 0.9);
+  animation: pulse 1.8s ease-out infinite;
+  cursor: pointer;
+}
+.hotspot.guessed {
+  background: #fff;
+  border-style: dashed;
+}
+.hotspot.active {
+  background: var(--color-signal);
+  animation: none;
+  box-shadow: 0 0 0 6px rgba(255, 79, 31, 0.3);
+}
+.hotspot.dim {
+  opacity: 0.35;
+  animation: none;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(196, 242, 58, 0.95);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(196, 242, 58, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(196, 242, 58, 0);
+  }
+}
+
+/* Moving flow dot */
+.flowdot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 3px solid var(--color-signal);
+  box-shadow: 0 0 18px 6px rgba(255, 79, 31, 0.65);
+  transition: top 0.9s cubic-bezier(0.6, 0, 0.3, 1), left 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+  pointer-events: none;
+}
+
+/* Scanning line */
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-lime);
+  box-shadow: 0 0 22px 8px rgba(196, 242, 58, 0.7);
+  animation: scan 1.6s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  from {
+    top: 0%;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+.fly-in {
+  animation: flyin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes flyin {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(-6deg) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.shake {
+  animation: shake 0.4s;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotspot,
+  .scanline,
+  .fly-in,
+  .shake {
+    animation: none;
+  }
 }

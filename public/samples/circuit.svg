@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" font-family="Georgia, 'Times New Roman', serif" font-size="28">
+  <rect width="1000" height="1000" fill="#ffffff"/>
+  <text x="500" y="80" text-anchor="middle" font-size="34" font-weight="bold">Fig. 11.4 A simple electric circuit</text>
+  <g stroke="#1a1a1a" stroke-width="5" fill="none" stroke-linecap="round">
+    <!-- wires: rectangle 150..850 x, 250..750 y -->
+    <path d="M150 470 L150 250 L300 250"/>
+    <path d="M390 250 L470 250"/>
+    <path d="M590 250 L850 250 L850 420"/>
+    <path d="M850 580 L850 750 L560 750"/>
+    <path d="M440 750 L150 750 L150 540"/>
+    <!-- voltmeter branch across resistor -->
+    <path d="M850 330 L700 330 L700 360"/>
+    <path d="M700 640 L700 670 L850 670"/>
+  </g>
+  <!-- battery (cell) at left -->
+  <g id="p-bat">
+    <rect x="100" y="465" width="100" height="80" fill="#ffffff" stroke="none"/>
+    <line x1="105" y1="485" x2="195" y2="485" stroke="#1a1a1a" stroke-width="6"/>
+    <line x1="125" y1="520" x2="175" y2="520" stroke="#1a1a1a" stroke-width="12"/>
+    <line x1="150" y1="470" x2="150" y2="485" stroke="#1a1a1a" stroke-width="5"/>
+    <line x1="150" y1="520" x2="150" y2="540" stroke="#1a1a1a" stroke-width="5"/>
+  </g>
+  <text x="210" y="482" font-size="30">+</text>
+  <text x="185" y="535" font-size="34">−</text>
+  <!-- switch (plug key) top-left -->
+  <g id="p-sw">
+    <circle cx="300" cy="250" r="9" fill="#1a1a1a"/>
+    <circle cx="390" cy="250" r="9" fill="#1a1a1a"/>
+    <line x1="300" y1="250" x2="386" y2="242" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- ammeter top -->
+  <g id="p-am">
+    <circle cx="530" cy="250" r="58" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+    <text x="530" y="263" text-anchor="middle" font-size="40" font-weight="bold">A</text>
+  </g>
+  <!-- resistor right side -->
+  <g id="p-res">
+    <rect x="825" y="420" width="50" height="160" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+  </g>
+  <path d="M850 420 L850 432 L835 445 L865 470 L835 495 L865 520 L835 545 L865 565 L850 572 L850 580" stroke="#1a1a1a" stroke-width="3" fill="none" opacity="0"/>
+  <!-- voltmeter -->
+  <g id="p-vm">
+    <circle cx="700" cy="500" r="58" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+    <text x="700" y="514" text-anchor="middle" font-size="40" font-weight="bold">V</text>
+    <line x1="700" y1="360" x2="700" y2="442" stroke="#1a1a1a" stroke-width="5"/>
+    <line x1="700" y1="558" x2="700" y2="640" stroke="#1a1a1a" stroke-width="5"/>
+  </g>
+  <!-- bulb bottom -->
+  <g id="p-bulb">
+    <circle cx="500" cy="750" r="60" fill="#fff6c9" stroke="#1a1a1a" stroke-width="5"/>
+    <line x1="458" y1="708" x2="542" y2="792" stroke="#1a1a1a" stroke-width="5"/>
+    <line x1="542" y1="708" x2="458" y2="792" stroke="#1a1a1a" stroke-width="5"/>
+  </g>
+  <!-- leader lines -->
+  <g stroke="#1a1a1a" stroke-width="2" fill="none">
+    <path d="M118 505 L80 620"/>
+    <path d="M345 225 L345 160"/>
+    <path d="M572 208 L620 160"/>
+    <path d="M875 540 L905 600"/>
+    <path d="M642 500 L622 500"/>
+    <path d="M548 795 L600 870"/>
+    <path d="M150 650 L250 650"/>
+  </g>
+  <g fill="#1a1a1a">
+    <text id="l-bat" x="40" y="655">Cell</text>
+    <text id="l-sw" x="345" y="150" text-anchor="middle">Switch</text>
+    <text id="l-am" x="624" y="152">Ammeter</text>
+    <text id="l-res" x="912" y="632" text-anchor="middle">Resistor</text>
+    <text id="l-vm" x="615" y="510" text-anchor="end">Voltmeter</text>
+    <text id="l-bulb" x="605" y="900">Bulb</text>
+    <text id="l-wire" x="258" y="659">Connecting wire</text>
+  </g>
+  <line id="p-wire" x1="150" y1="600" x2="150" y2="700" stroke="none"/>
+</svg>

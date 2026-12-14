@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" font-family="Georgia, 'Times New Roman', serif" font-size="27">
+  <rect width="1000" height="1000" fill="#ffffff"/><g transform="translate(10 0)">
+  <text x="500" y="70" text-anchor="middle" font-size="34" font-weight="bold">Fig. 5.3 A plant cell</text>
+  <rect id="p-wall" x="250" y="160" width="500" height="720" rx="28" fill="#cfe8b8" stroke="#1a1a1a" stroke-width="6"/>
+  <rect id="p-mem" x="275" y="185" width="450" height="670" rx="20" fill="#eef7e4" stroke="#3b6b2a" stroke-width="4"/>
+  <path id="p-vac" d="M330 450 C330 360 470 330 560 350 C670 375 690 470 670 600 C650 720 520 760 430 730 C340 700 330 600 330 450 Z" fill="#d7ecf7" stroke="#1a1a1a" stroke-width="3"/>
+  <g id="p-nuc">
+    <circle cx="590" cy="265" r="62" fill="#c8b6e6" stroke="#1a1a1a" stroke-width="4"/>
+    <circle cx="605" cy="258" r="20" fill="#7e64b3"/>
+  </g>
+  <g id="p-chl" fill="#5aa34a" stroke="#1a1a1a" stroke-width="2.5">
+    <ellipse cx="335" cy="260" rx="36" ry="18" transform="rotate(-25 335 260)"/>
+    <ellipse cx="690" cy="640" rx="34" ry="17" transform="rotate(35 690 640)"/>
+    <ellipse cx="330" cy="790" rx="36" ry="18" transform="rotate(15 330 790)"/>
+  </g>
+  <g id="p-mito" fill="#f2b880" stroke="#1a1a1a" stroke-width="2.5">
+    <ellipse cx="650" cy="790" rx="40" ry="20" transform="rotate(-15 650 790)"/>
+    <path d="M622 792 q10 -14 18 0 q10 14 18 0 q10 -14 18 0" fill="none" transform="rotate(-15 650 790)"/>
+  </g>
+  <circle id="p-cyto" cx="450" cy="250" r="6" fill="#9cbf86"/>
+  <circle cx="420" cy="800" r="5" fill="#9cbf86"/>
+  <circle cx="700" cy="430" r="5" fill="#9cbf86"/>
+  <circle cx="300" cy="620" r="5" fill="#9cbf86"/>
+  <g stroke="#1a1a1a" stroke-width="2" fill="none">
+    <path d="M252 330 L170 330"/>
+    <path d="M278 480 L170 480"/>
+    <path d="M350 255 L170 200"/>
+    
+    <path d="M640 230 L830 230"/>
+    <path d="M600 520 L830 520"/>
+    <path d="M688 790 L830 790"/>
+    <path d="M452 256 L452 115 L520 115"/>
+  </g>
+  <g fill="#1a1a1a">
+    <text id="l-wall" x="165" y="339" text-anchor="end">Cell wall</text>
+    <text id="l-mem" x="165" y="489" text-anchor="end">Cell membrane</text>
+    <text id="l-chl" x="165" y="209" text-anchor="end">Chloroplast</text>
+    <text id="l-cyto" x="525" y="124">Cytoplasm</text>
+    
+    <text id="l-nuc" x="836" y="239">Nucleus</text>
+    <text id="l-vac" x="836" y="529">Vacuole</text>
+    <text id="l-mito" x="836" y="799">Mitochondria</text>
+  </g>
+</g></svg>

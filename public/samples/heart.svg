@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" font-family="Georgia, 'Times New Roman', serif" font-size="27">
+  <rect width="1000" height="1000" fill="#ffffff"/>
+  <text x="500" y="60" text-anchor="middle" font-size="34" font-weight="bold">Fig. 6.10 Sectional view of the human heart</text>
+  <!-- vessels behind -->
+  <path id="p-svc" d="M330 115 L330 360" stroke="#5b7fd6" stroke-width="52" fill="none"/>
+  <path d="M330 115 L330 360" stroke="#1a1a1a" stroke-width="56" fill="none" opacity="0.0"/>
+  <path id="p-pa" d="M470 548 L470 320 Q470 300 495 300 L790 290" stroke="#5b7fd6" stroke-width="46" fill="none" stroke-linecap="round"/>
+  <path id="p-pv" d="M740 385 L880 360 M745 445 L880 470" stroke="#d9524a" stroke-width="30" fill="none" stroke-linecap="round"/>
+  <!-- heart body -->
+  <path d="M262 430 C250 610 380 800 505 905 C645 840 805 720 795 540 C790 420 725 318 620 318 L385 328 C300 330 258 372 262 430 Z" fill="#f6e3df" stroke="#1a1a1a" stroke-width="5"/>
+  <ellipse id="p-ra" cx="355" cy="430" rx="88" ry="82" fill="#9fb4ea" stroke="#1a1a1a" stroke-width="3"/>
+  <ellipse id="p-la" cx="680" cy="415" rx="75" ry="70" fill="#ef9a92" stroke="#1a1a1a" stroke-width="3"/>
+  <path id="p-rv" d="M290 548 C300 685 385 785 492 848 L512 565 Q400 535 290 548 Z" fill="#9fb4ea" stroke="#1a1a1a" stroke-width="3"/>
+  <path id="p-lv" d="M548 565 L528 852 C635 815 762 715 762 565 Q655 530 548 565 Z" fill="#ef9a92" stroke="#1a1a1a" stroke-width="3"/>
+  <path id="p-sep" d="M512 560 L548 560 L528 860 L492 850 Z" fill="#c98b84" stroke="#1a1a1a" stroke-width="3"/>
+  <!-- aorta on top -->
+  <path id="p-ao" d="M565 560 L565 280 C565 160 760 150 770 250" stroke="#d9524a" stroke-width="54" fill="none"/>
+  
+  <!-- valves -->
+  <g id="p-tv"><path d="M345 520 L378 552 M418 520 L388 554" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/><path d="M345 520 L378 552 M418 520 L388 554" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/></g>
+  <g id="p-bv"><path d="M648 498 L676 534 M712 498 L686 536" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/><path d="M648 498 L676 534 M712 498 L686 536" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/></g>
+  <!-- leader lines -->
+  <g stroke="#1a1a1a" stroke-width="2" fill="none">
+    <path d="M330 175 L215 175"/>
+    <path d="M300 405 L215 405"/>
+    <path d="M362 536 L215 600"/>
+    <path d="M360 700 L215 760"/>
+    <path d="M520 700 L470 950 L420 950"/>
+    <path d="M640 180 L640 120 L700 120"/>
+    <path d="M500 290 L500 240 L215 240"/>
+    <path d="M850 470 L880 580"/>
+    <path d="M700 415 L790 415" />
+    <path d="M690 525 L790 530"/>
+    <path d="M680 700 L790 760"/>
+  </g>
+  <g fill="#1a1a1a">
+    <text id="l-svc" x="210" y="184" text-anchor="end">Vena cava</text>
+    <text id="l-ra" x="210" y="414" text-anchor="end">Right atrium</text>
+    <text id="l-tv" x="210" y="609" text-anchor="end">Tricuspid valve</text>
+    <text id="l-rv" x="210" y="769" text-anchor="end">Right ventricle</text>
+    <text id="l-pa" x="210" y="249" text-anchor="end">Pulmonary artery</text>
+    <text id="l-sep" x="415" y="959" text-anchor="end">Septum</text>
+    <text id="l-ao" x="706" y="129">Aorta</text>
+    
+    <text id="l-pv" x="880" y="610" text-anchor="middle">Pulmonary veins</text>
+    <text id="l-la" x="796" y="424">Left atrium</text>
+    <text id="l-bv" x="796" y="539">Bicuspid valve</text>
+    <text id="l-lv" x="796" y="769">Left ventricle</text>
+  </g>
+</svg>

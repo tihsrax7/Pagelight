@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Diagram Alive
 
-## Getting Started
+**Snap any textbook diagram. It comes alive, tests you, then tries to fool you.**
 
-First, run the development server:
+Built for Ryze Hacks 2026, theme: AI in Education.
+
+## What it does
+
+1. **Learn it.** Snap or upload a photo of a labelled diagram. Gemini reads the printed labels and finds every part. Glowing dots appear on each part. Tap one to see (and hear) what it does. Process diagrams, like blood flow through the heart or current in a circuit, can play their flow step by step.
+2. **Test it.** The labels fly off the page into a tray. Drag each one back to its blank. You get a score and see which ones you mixed up.
+3. **Catch the Lie** (coming next). Two AI tutors explain your diagram. One is lying, using a mistake real students make. Pick who is right and prove it by tapping the part.
+
+**Trust rule:** a label printed on your page shows solid. Anything the AI guessed shows dotted and says "AI guess, check your book".
+
+Three sample diagrams (heart, circuit, plant cell) are drawn by us and work without the AI, so the app can be tried with no photo.
+
+## Tech
+
+- Next.js (App Router), TypeScript, Tailwind CSS
+- Google Gemini API (vision with structured JSON output), called only from the server route `src/app/api/read/route.ts`
+- Hosted on Vercel. No database and no login.
+
+## Run it yourself
 
 ```bash
+npm install
+cp .env.example .env.local   # then paste your Gemini API key
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Get a free key at Google AI Studio. The key lives only in `.env.local` or in Vercel environment variables. It is never in this repo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## AI tools used
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Gemini** powers the app: it reads the diagram photo.
+- **Claude** (Anthropic) helped us plan the idea and write the code.
