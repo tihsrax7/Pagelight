@@ -1,6 +1,6 @@
-import type { Diagram } from "./types";
+import type { Diagram, LieRound } from "./types";
 
-export type Sample = { id: string; label: string; src: string; diagram: Diagram };
+export type Sample = { id: string; label: string; src: string; diagram: Diagram; lie: LieRound[] };
 
 export const SAMPLES: Sample[] = [
   {
@@ -25,6 +25,11 @@ export const SAMPLES: Sample[] = [
         { id: "sep", name: "Septum", point: [700, 520], labelBox: [927, 324, 973, 423], labelSource: "printed", oneLine: "Muscular wall between the left and right sides. It keeps oxygenated and deoxygenated blood apart.", flowOrder: null, flowCaption: null },
       ],
     },
+    lie: [
+      { question: "Which chamber pumps blood to the whole body?", truth: "The left ventricle. It has the thickest wall because it pushes blood through the aorta to the whole body.", lie: "The right ventricle. It is the strongest chamber because it sends blood to the whole body through the pulmonary artery.", trick: "Wrong side", proofPartId: "lv", fix: "Left side pumps to the body. Right side pumps to the lungs." },
+      { question: "Which vessel carries deoxygenated blood away from the heart?", truth: "The pulmonary artery. It takes deoxygenated blood from the right ventricle to the lungs.", lie: "The pulmonary veins. Veins always carry deoxygenated blood, so they take it from the heart to the lungs.", trick: "Mixed-up rule", proofPartId: "pa", fix: "Arteries carry blood away from the heart, veins bring it back. The pulmonary artery is the one artery with deoxygenated blood." },
+      { question: "Where does blood go right after the right atrium?", truth: "Down into the right ventricle, through the tricuspid valve.", lie: "Across into the left atrium, through the septum, so it can mix with fresh blood.", trick: "Wrong order", proofPartId: "tv", fix: "The septum is a solid wall and blood never crosses it. Right atrium, then tricuspid valve, then right ventricle." },
+    ],
   },
   {
     id: "circuit",
@@ -44,6 +49,11 @@ export const SAMPLES: Sample[] = [
         { id: "vm", name: "Voltmeter", point: [500, 700], labelBox: [477, 497, 524, 624], labelSource: "printed", oneLine: "Measures the potential difference across the resistor in volts. Always connected in parallel.", flowOrder: null, flowCaption: null },
       ],
     },
+    lie: [
+      { question: "Which instrument measures the current in this circuit?", truth: "The ammeter. It is connected in series, so all the current passes through it.", lie: "The voltmeter. It measures the current, which is why it sits right next to the resistor.", trick: "Swapped jobs", proofPartId: "am", fix: "Ammeter measures current and goes in series. Voltmeter measures potential difference and goes in parallel." },
+      { question: "How is the voltmeter connected to the resistor?", truth: "In parallel, across the resistor, so it can measure the potential difference between its two ends.", lie: "In series with the resistor, so the current flows through the voltmeter first and then the resistor.", trick: "Mixed-up rule", proofPartId: "vm", fix: "A voltmeter is always connected in parallel across the part it measures." },
+      { question: "From which terminal does conventional current leave the cell?", truth: "From the positive terminal, the longer line, and it comes back to the negative terminal.", lie: "From the negative terminal, the short thick line, because current is just the flow of electrons.", trick: "Mixed-up rule", proofPartId: "bat", fix: "Electrons move from minus to plus, but conventional current is taken from plus to minus." },
+    ],
   },
   {
     id: "cell",
@@ -63,5 +73,10 @@ export const SAMPLES: Sample[] = [
         { id: "mito", name: "Mitochondria", point: [790, 660], labelBox: [767, 838, 813, 1001], labelSource: "printed", oneLine: "Powerhouse of the cell. It releases energy from food by respiration.", flowOrder: null, flowCaption: null },
       ],
     },
+    lie: [
+      { question: "Which part makes food for the plant cell?", truth: "The chloroplast. Its green chlorophyll traps sunlight to make food by photosynthesis.", lie: "The mitochondria. They make food from sunlight, which is why they are called the powerhouse.", trick: "Swapped jobs", proofPartId: "chl", fix: "Chloroplasts make food. Mitochondria release energy from that food." },
+      { question: "Which part of this cell would you NOT find in an animal cell?", truth: "The cell wall. Only plant cells have this rigid layer made of cellulose.", lie: "The cell membrane. Animal cells skip it because they have no fixed shape to hold.", trick: "Made-up fact", proofPartId: "wall", fix: "Every cell has a cell membrane. Only plant cells have a cell wall." },
+      { question: "Which part decides what enters and leaves the cell?", truth: "The cell membrane. It is selectively permeable, so it lets only some things through.", lie: "The cell wall. It is the gatekeeper that chooses which substances can pass inside.", trick: "Swapped jobs", proofPartId: "mem", fix: "The cell wall lets almost everything through and gives shape. The membrane is the real gatekeeper." },
+    ],
   },
 ];

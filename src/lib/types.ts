@@ -29,4 +29,20 @@ export type LoadedDiagram = {
   /** width / height of the image */
   aspect: number;
   sampleId?: string;
+  /** Ready-made Catch the Lie rounds (samples only). */
+  lie?: LieRound[];
+};
+
+export const TRICKS = ["Wrong side", "Wrong order", "Swapped jobs", "Mixed-up rule", "Made-up fact"] as const;
+export type Trick = (typeof TRICKS)[number];
+
+/** One round of Catch the Lie. The truth and the lie are both about this diagram. */
+export type LieRound = {
+  question: string;
+  truth: string;
+  lie: string;
+  trick: Trick;
+  /** The part the student must tap to prove the truth. */
+  proofPartId: string;
+  fix: string;
 };

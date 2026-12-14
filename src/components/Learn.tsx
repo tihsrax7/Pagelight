@@ -5,10 +5,19 @@ import Stage, { at } from "./Stage";
 import { speak } from "@/lib/image";
 import type { LoadedDiagram, Part } from "@/lib/types";
 
-export default function Learn({ loaded, onDone }: { loaded: LoadedDiagram; onDone: () => void }) {
+export default function Learn({
+  loaded,
+  seen,
+  onSeen,
+  onDone,
+}: {
+  loaded: LoadedDiagram;
+  seen: Set<string>;
+  onSeen: (id: string) => void;
+  onDone: () => void;
+}) {
   const { diagram } = loaded;
   const [selected, setSelected] = useState<string | null>(null);
-  const [seen, setSeen] = useState<Set<string>>(new Set());
   const [flowStep, setFlowStep] = useState(-1);
 
   const flow = useMemo(
@@ -31,7 +40,7 @@ export default function Learn({ loaded, onDone }: { loaded: LoadedDiagram; onDon
   function pick(p: Part) {
     setFlowStep(-1);
     setSelected(p.id);
-    setSeen((s) => new Set(s).add(p.id));
+    onSeen(p.id);
   }
 
   function step(dir: 1 | -1) {

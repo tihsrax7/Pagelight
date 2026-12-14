@@ -7,7 +7,17 @@ import type { LoadedDiagram, Part } from "@/lib/types";
 
 type Placed = Record<string, string>; // slot part id -> chip part id
 
-export default function TestIt({ loaded, onBackToLearn }: { loaded: LoadedDiagram; onBackToLearn: () => void }) {
+export default function TestIt({
+  loaded,
+  onBackToLearn,
+  onScore,
+  onNext,
+}: {
+  loaded: LoadedDiagram;
+  onBackToLearn: () => void;
+  onScore: (score: number) => void;
+  onNext: () => void;
+}) {
   const parts = loaded.diagram.parts;
   const [round, setRound] = useState(0);
   const order = useMemo(() => shuffle(parts.map((p) => p.id)), [parts, round]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -145,7 +155,7 @@ export default function TestIt({ loaded, onBackToLearn }: { loaded: LoadedDiagra
               ))}
               {allPlaced && <p className="text-ink/60">All labels placed. Check your answers!</p>}
             </div>
-            <button className="btn mt-4 w-full bg-ink text-paper" disabled={!allPlaced} onClick={() => setChecked(true)}>
+            <button className="btn mt-4 w-full bg-ink text-paper" disabled={!allPlaced} onClick={() => { setChecked(true); onScore(score); }}>
               Check my answers
             </button>
           </div>
@@ -190,6 +200,9 @@ export default function TestIt({ loaded, onBackToLearn }: { loaded: LoadedDiagra
               )}
               <button className="btn bg-white" onClick={onBackToLearn}>
                 Back to Learn it
+              </button>
+              <button className="btn w-full bg-ink text-paper" onClick={onNext}>
+                Boss level: Catch the Lie →
               </button>
             </div>
           </div>

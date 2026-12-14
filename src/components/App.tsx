@@ -53,7 +53,7 @@ export default function App() {
     if (!s) return;
     setScreen({ name: "scan", imageSrc: s.src, aspect: 1 });
     await wait(1400);
-    setScreen({ name: "diagram", loaded: { diagram: s.diagram, imageSrc: s.src, aspect: 1, sampleId: s.id } });
+    setScreen({ name: "diagram", loaded: { diagram: s.diagram, imageSrc: s.src, aspect: 1, sampleId: s.id, lie: s.lie } });
   }
 
   const goHome = () => setScreen({ name: "home" });
