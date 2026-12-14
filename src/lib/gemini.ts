@@ -10,6 +10,8 @@ export function modelList(): string[] {
 }
 
 export class GeminiError extends Error {
+  /** Short, safe notes on what each model answered. Helps debugging. Never holds the key. */
+  detail: string[] = [];
   constructor(message: string, public status: number) {
     super(message);
   }
@@ -23,6 +25,7 @@ export async function generateJson(parts: Part[], schema: object): Promise<unkno
   if (!key) throw new GeminiError("The AI key is not set up yet. Try one of the sample diagrams.", 503);
 
   let lastError: GeminiError | null = null;
+  const notes: string[] = [];
   for (const model of modelList()) {
     const generationConfig: Record<string, unknown> = {
       responseMimeType: "application/json",
@@ -38,16 +41,22 @@ export async function generateJson(parts: Part[], schema: object): Promise<unkno
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig }),
-        signal: AbortSignal.timeout(45000),
+        signal: AbortSignal.timeout(25000),
       });
     } catch {
       lastError = new GeminiError("The AI took too long to answer. Please try again.", 504);
+      notes.push(`${model}: timeout`);
       continue;
     }
 
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       console.error(`Gemini ${model} failed`, res.status, body.slice(0, 500));
+      let msg = "";
+      try {
+        msg = JSON.parse(body)?.error?.message ?? "";
+      } catch {}
+      notes.push(`${model}: ${res.status} ${String(msg).slice(0, 160)}`);
       // Busy, over the free limit, or this model is not available: try the next model.
       if (res.status === 429) {
         lastError = new GeminiError("The free AI limit is used up for now. Try again in a minute, or use a sample.", 429);
@@ -75,5 +84,7 @@ export async function generateJson(parts: Part[], schema: object): Promise<unkno
       continue;
     }
   }
-  throw lastError ?? new GeminiError("The AI is not available.", 502);
+  const err = lastError ?? new GeminiError("The AI is not available.", 502);
+  err.detail = notes;
+  throw err;
 }

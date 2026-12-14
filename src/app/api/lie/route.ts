@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     if (rounds.length === 0) return Response.json({ error: "The AI could not make rounds for this diagram. Try again." }, { status: 502 });
     return Response.json({ rounds });
   } catch (e) {
-    if (e instanceof GeminiError) return Response.json({ error: e.message }, { status: e.status });
+    if (e instanceof GeminiError) return Response.json({ error: e.message, detail: e.detail }, { status: e.status });
     console.error(e);
     return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
