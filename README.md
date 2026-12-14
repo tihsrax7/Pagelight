@@ -18,7 +18,7 @@ Three sample diagrams (heart, electric circuit, plant cell) load instantly witho
 
 The sample images are not ours. They are used only as demo inputs for this student project:
 
-- Human heart: "The Human Heart, Anatomy and Blood Flow" illustration found online (source unknown).
+- Human heart: "The Human Heart, Anatomy and Blood Flow" illustration found on Pinterest (original creator unknown).
 - Electric circuit: Orchids The International School (orchidsinternationalschool.com).
 - Plant cell: made on kuraplan.com.
 
