@@ -1,4 +1,4 @@
-# Diagram Alive
+# Pagelight
 
 **Snap any textbook diagram. It comes alive, tests you, then tries to fool you.**
 

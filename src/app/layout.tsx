@@ -6,7 +6,7 @@ const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["lat
 const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Diagram Alive",
+  title: "Pagelight",
   description: "Snap any textbook diagram. It comes alive, tests you, then tries to fool you.",
 };
 

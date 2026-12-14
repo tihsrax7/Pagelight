@@ -27,7 +27,7 @@ export default function Result({
     <div className="mx-auto max-w-2xl">
       <div className="fly-in border-2 border-ink bg-white shadow-[8px_8px_0_#121212]">
         <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-5 py-3 text-paper">
-          <p className="font-mono text-xs uppercase tracking-widest">Diagram Alive · result</p>
+          <p className="font-mono text-xs uppercase tracking-widest">Pagelight · result</p>
           <p className="font-mono text-xs uppercase tracking-widest text-lime">{loaded.diagram.subject}</p>
         </div>
         <div className="p-5 md:p-7">
