@@ -14,7 +14,7 @@ export default function Stage({
 }) {
   return (
     <div
-      className={`relative mx-auto w-full border-2 border-ink bg-white shadow-[6px_6px_0_#121212] ${className}`}
+      className={`relative mx-auto w-full sheet ${className}`}
       style={{ aspectRatio: String(aspect), maxWidth: `min(100%, calc(70dvh * ${aspect}))` }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

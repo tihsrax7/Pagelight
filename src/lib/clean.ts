@@ -36,7 +36,9 @@ export function cleanDiagram(raw: unknown): Diagram {
 
   for (const item of Array.isArray(r.parts) ? r.parts : []) {
     const p = (item ?? {}) as Record<string, unknown>;
-    const name = str(p.name, 60);
+    let name = str(p.name, 60);
+    // Textbooks often print labels in capitals. Show them in sentence case.
+    if (/[A-Z]/.test(name) && name === name.toUpperCase()) name = name.charAt(0) + name.slice(1).toLowerCase();
     const point = toPoint(p.point);
     if (!name || !point || seenNames.has(name.toLowerCase())) continue;
     seenNames.add(name.toLowerCase());

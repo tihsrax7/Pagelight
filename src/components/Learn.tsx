@@ -83,8 +83,8 @@ export default function Learn({
           })}
           {playing && flowPart && <div className="flowdot" style={at(flowPart.point)} />}
           {playing && flowPart && (
-            <div className="absolute inset-x-2 bottom-2 border-2 border-ink bg-white/95 px-3 py-2 md:inset-x-4 md:bottom-4">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-signal">
+            <div className="absolute inset-x-2 bottom-2 sheet/95 px-3 py-2 md:inset-x-4 md:bottom-4">
+              <p className="kicker text-signal">
                 Step {Math.min(flowStep + 1, flow.length)} of {flow.length} · {flowPart.name}
               </p>
               <p className="text-sm font-bold leading-snug md:text-base">
@@ -99,7 +99,7 @@ export default function Learn({
         {diagram.isProcess && flow.length >= 2 && (
           <div className="flex gap-3">
             {!playing || flowDone ? (
-              <button className="btn flex-1 bg-signal text-white" onClick={() => { setSelected(null); setFlowStep(0); }}>
+              <button className="btn btn-primary flex-1" onClick={() => { setSelected(null); setFlowStep(0); }}>
                 <PlayIcon /> {flowDone ? "Replay flow" : "Play the flow"}
               </button>
             ) : (
@@ -110,13 +110,13 @@ export default function Learn({
           </div>
         )}
 
-        <div className="min-h-[190px] border-2 border-ink bg-white p-5 shadow-[4px_4px_0_#121212]">
+        <div className="min-h-[190px] sheet p-5">
           {part ? (
             <div key={part.id} className="fly-in">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-2xl font-extrabold leading-tight">{part.name}</h2>
+                <h2 className="serif text-[2rem] leading-tight">{part.name}</h2>
                 <button
-                  className="btn shrink-0 bg-lime px-2.5 py-1.5"
+                  className="btn btn-ghost shrink-0 px-2.5 py-1.5"
                   onClick={() => speak(`${part.name}. ${part.oneLine}`)}
                   aria-label="Read aloud"
                 >
@@ -126,31 +126,31 @@ export default function Learn({
               <SourceTag source={part.labelSource} />
               <p className="mt-3 text-lg leading-snug">{part.oneLine}</p>
               <div className="mt-5 flex gap-3">
-                <button className="btn bg-white px-3 py-1.5 text-sm" onClick={() => step(-1)}>
+                <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => step(-1)}>
                   ← Prev
                 </button>
-                <button className="btn bg-white px-3 py-1.5 text-sm" onClick={() => step(1)}>
+                <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => step(1)}>
                   Next →
                 </button>
               </div>
             </div>
           ) : (
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-ink/60">How to learn</p>
+              <p className="kicker text-ink/60">How to learn</p>
               <p className="mt-2 text-xl font-bold leading-snug">Tap any glowing dot on the diagram to see what that part does.</p>
               {diagram.isProcess && <p className="mt-2 text-ink/70">Or press Play the flow to watch it move step by step.</p>}
             </div>
           )}
         </div>
 
-        <div className="border-2 border-ink bg-white p-4">
+        <div className="sheet p-4">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-xs uppercase tracking-widest text-ink/60">Parts explored</p>
+            <p className="kicker text-ink/60">Parts explored</p>
             <p className="font-mono text-sm font-bold">
               {seen.size}/{diagram.parts.length}
             </p>
           </div>
-          <div className="mt-2 h-2.5 border-2 border-ink bg-paper">
+          <div className="mt-2 h-2.5 border border-ink bg-paper">
             <div className="h-full bg-lime transition-all" style={{ width: `${(seen.size / diagram.parts.length) * 100}%` }} />
           </div>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -158,15 +158,15 @@ export default function Learn({
               <button
                 key={p.id}
                 onClick={() => pick(p)}
-                className={`border-2 px-2 py-0.5 text-sm ${p.labelSource === "guessed" ? "border-dashed" : ""} ${
-                  selected === p.id ? "border-ink bg-ink text-paper" : seen.has(p.id) ? "border-ink bg-lime/60" : "border-ink/40"
+                className={`border px-2 py-0.5 text-sm ${p.labelSource === "guessed" ? "border-dashed" : ""} ${
+                  selected === p.id ? "border-forest bg-forest text-paper" : seen.has(p.id) ? "border-ink bg-lime/60" : "border-ink/40"
                 }`}
               >
                 {p.name}
               </button>
             ))}
           </div>
-          <button className="btn mt-4 w-full bg-ink text-paper" onClick={onDone}>
+          <button className="btn btn-primary mt-4 w-full" onClick={onDone}>
             I&apos;m ready, test me →
           </button>
         </div>
@@ -177,11 +177,11 @@ export default function Learn({
 
 export function SourceTag({ source }: { source: "printed" | "guessed" }) {
   return source === "printed" ? (
-    <span className="mt-2 inline-flex items-center gap-1.5 border-2 border-ink bg-lime/50 px-2 py-0.5 font-mono text-[11px] uppercase">
+    <span className="mt-2 inline-flex items-center gap-1.5 border border-ink bg-lime/50 px-2 py-0.5 font-mono text-[11px] uppercase">
       Printed on your page
     </span>
   ) : (
-    <span className="mt-2 inline-flex items-center gap-1.5 border-2 border-dashed border-ink px-2 py-0.5 font-mono text-[11px] uppercase">
+    <span className="mt-2 inline-flex items-center gap-1.5 border border-dashed border-ink px-2 py-0.5 font-mono text-[11px] uppercase">
       AI guess · check your book
     </span>
   );

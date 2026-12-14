@@ -51,9 +51,9 @@ export default function App() {
   async function openSample(id: string) {
     const s = SAMPLES.find((x) => x.id === id);
     if (!s) return;
-    setScreen({ name: "scan", imageSrc: s.src, aspect: 1 });
+    setScreen({ name: "scan", imageSrc: s.src, aspect: s.aspect });
     await wait(1400);
-    setScreen({ name: "diagram", loaded: { diagram: s.diagram, imageSrc: s.src, aspect: 1, sampleId: s.id, lie: s.lie } });
+    setScreen({ name: "diagram", loaded: { diagram: s.diagram, imageSrc: s.src, aspect: s.aspect, sampleId: s.id, lie: s.lie } });
   }
 
   const goHome = () => setScreen({ name: "home" });

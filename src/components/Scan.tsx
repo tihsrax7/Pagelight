@@ -38,16 +38,16 @@ export default function Scan({
         ) : null}
       </div>
       {error ? (
-        <div className="mx-auto mt-8 max-w-md border-2 border-ink bg-white p-5 shadow-[4px_4px_0_#121212]">
-          <p className="font-mono text-xs uppercase tracking-widest text-signal">Couldn&apos;t read it</p>
+        <div className="mx-auto mt-8 max-w-md sheet p-5">
+          <p className="kicker text-signal">Couldn&apos;t read it</p>
           <p className="mt-2 text-lg font-bold leading-snug">{error}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {onRetry && imageSrc && (
-              <button className="btn bg-lime" onClick={onRetry}>
+              <button className="btn btn-lamp" onClick={onRetry}>
                 Try again
               </button>
             )}
-            <button className="btn bg-white" onClick={onHome}>
+            <button className="btn btn-ghost" onClick={onHome}>
               Back to start
             </button>
           </div>

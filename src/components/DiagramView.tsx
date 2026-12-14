@@ -60,36 +60,36 @@ export default function DiagramView({ loaded, onHome }: { loaded: LoadedDiagram;
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-5 md:px-6">
       <header className="flex items-center justify-between gap-3">
         <Logo onClick={onHome} />
-        <button className="btn bg-white px-3 py-1.5 text-sm" onClick={onHome}>
+        <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={onHome}>
           New diagram
         </button>
       </header>
 
       <div className="mt-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-ink/60">
+        <p className="kicker text-ink/60">
           {diagram.subject} · {diagram.parts.length} parts{guessed ? ` · ${guessed} AI guess${guessed > 1 ? "es" : ""}` : ""}
         </p>
-        <h1 className="text-2xl font-extrabold leading-tight md:text-3xl">{diagram.title}</h1>
+        <h1 className="serif mt-1 text-3xl leading-tight md:text-[2.6rem]">{diagram.title}</h1>
       </div>
 
-      <nav className="mt-4 flex border-2 border-ink bg-white" role="tablist">
+      <nav className="mt-5 flex border-b border-ink/20" role="tablist">
         {(
           [
             ["learn", "Learn it", "1"],
             ["test", "Test it", "2"],
             ["lie", "Catch the Lie", "3"],
           ] as [Tab, string, string][]
-        ).map(([id, label, n], i) => (
+        ).map(([id, label, n]) => (
           <button
             key={id}
             role="tab"
             aria-selected={tab === id}
             onClick={() => openTab(id)}
-            className={`flex-1 px-2 py-2.5 text-sm font-bold leading-tight md:text-base ${i > 0 ? "border-l-2 border-ink" : ""} ${
-              tab === id ? (id === "lie" ? "bg-signal text-white" : "bg-ink text-paper") : "hover:bg-paper-2"
+            className={`-mb-px flex-1 border-b-[3px] px-1 pb-2.5 pt-1 text-left text-[15px] font-semibold leading-tight md:flex-none md:pr-10 md:text-lg ${
+              tab === id ? (id === "lie" ? "border-signal text-signal" : "border-forest text-forest") : "border-transparent text-ink/55 hover:text-ink"
             }`}
           >
-            <span className="font-mono text-xs opacity-60">{n} </span>
+            <span className="mr-1.5 font-mono text-[11px] opacity-70">0{n}</span>
             {label}
           </button>
         ))}
@@ -110,16 +110,16 @@ export default function DiagramView({ loaded, onHome }: { loaded: LoadedDiagram;
         {tab === "lie" && (
           <>
             {(lie.status === "loading" || lie.status === "idle") && (
-              <div className="mx-auto max-w-md border-2 border-ink bg-white p-6 text-center shadow-[4px_4px_0_#121212]">
-                <p className="font-mono text-xs uppercase tracking-widest text-signal">Boss level</p>
+              <div className="mx-auto max-w-md sheet p-6 text-center">
+                <p className="kicker text-signal">Boss level</p>
                 <p className="mt-2 text-xl font-bold">Two tutors are studying your diagram. One of them is about to lie…</p>
-                <div className="mx-auto mt-4 h-2 w-40 animate-pulse border-2 border-ink bg-signal" />
+                <div className="mx-auto mt-4 h-2 w-40 animate-pulse border border-ink bg-signal" />
               </div>
             )}
             {lie.status === "error" && (
-              <div className="mx-auto max-w-md border-2 border-ink bg-white p-6 shadow-[4px_4px_0_#121212]">
+              <div className="mx-auto max-w-md sheet p-6">
                 <p className="text-lg font-bold">{lie.message}</p>
-                <button className="btn mt-4 bg-lime" onClick={loadRounds}>
+                <button className="btn btn-lamp mt-4" onClick={loadRounds}>
                   Try again
                 </button>
               </div>

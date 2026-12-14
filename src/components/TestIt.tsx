@@ -126,8 +126,8 @@ export default function TestIt({
 
       <aside className="flex flex-col gap-4">
         {!checked ? (
-          <div className="sticky bottom-2 z-10 max-h-[42dvh] overflow-y-auto border-2 border-ink bg-white p-4 shadow-[4px_4px_0_#121212] lg:static lg:max-h-none">
-            <p className="font-mono text-xs uppercase tracking-widest text-ink/60">
+          <div className="sticky bottom-2 z-10 max-h-[42dvh] overflow-y-auto sheet p-4 lg:static lg:max-h-none">
+            <p className="kicker text-ink/60">
               Labels left · {tray.length}/{parts.length}
             </p>
             <p className="mt-1 font-bold leading-snug">
@@ -145,8 +145,8 @@ export default function TestIt({
                   onPointerMove={onChipMove}
                   onPointerUp={onChipUp}
                   onPointerCancel={() => { dragStart.current = null; setDrag(null); }}
-                  className={`fly-in touch-none border-2 border-ink px-2.5 py-1 text-sm font-bold ${
-                    picked === id ? "bg-ink text-paper" : "bg-lime"
+                  className={`fly-in touch-none border border-ink px-2.5 py-1 text-sm font-bold ${
+                    picked === id ? "bg-forest text-paper border-forest" : "bg-lamp"
                   } ${drag?.id === id ? "opacity-30" : ""}`}
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
@@ -155,14 +155,14 @@ export default function TestIt({
               ))}
               {allPlaced && <p className="text-ink/60">All labels placed. Check your answers!</p>}
             </div>
-            <button className="btn mt-4 w-full bg-ink text-paper" disabled={!allPlaced} onClick={() => { setChecked(true); onScore(score); }}>
+            <button className="btn btn-primary mt-4 w-full" disabled={!allPlaced} onClick={() => { setChecked(true); onScore(score); }}>
               Check my answers
             </button>
           </div>
         ) : (
-          <div className="fly-in border-2 border-ink bg-white p-5 shadow-[4px_4px_0_#121212]">
-            <p className="font-mono text-xs uppercase tracking-widest text-ink/60">Your score</p>
-            <p className="mt-1 text-6xl font-extrabold leading-none">
+          <div className="fly-in sheet p-5">
+            <p className="kicker text-ink/60">Your score</p>
+            <p className="mt-1 text-6xl serif leading-none">
               {score}
               <span className="text-3xl text-ink/50">/{parts.length}</span>
             </p>
@@ -186,22 +186,22 @@ export default function TestIt({
             )}
             <div className="mt-5 flex flex-wrap gap-3">
               {wrongCount > 0 && (
-                <button className="btn bg-lime" onClick={retryWrong}>
+                <button className="btn btn-lamp" onClick={retryWrong}>
                   Fix the wrong ones
                 </button>
               )}
-              <button className="btn bg-white" onClick={reset}>
+              <button className="btn btn-ghost" onClick={reset}>
                 Start over
               </button>
               {wrongCount > 0 && (
-                <button className="btn bg-white" onClick={showAnswers}>
+                <button className="btn btn-ghost" onClick={showAnswers}>
                   Show answers
                 </button>
               )}
-              <button className="btn bg-white" onClick={onBackToLearn}>
+              <button className="btn btn-ghost" onClick={onBackToLearn}>
                 Back to Learn it
               </button>
-              <button className="btn w-full bg-ink text-paper" onClick={onNext}>
+              <button className="btn btn-primary w-full" onClick={onNext}>
                 Boss level: Catch the Lie →
               </button>
             </div>
@@ -211,7 +211,7 @@ export default function TestIt({
 
       {drag && (
         <div
-          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[130%] border-2 border-ink bg-lime px-2.5 py-1 text-sm font-bold shadow-[3px_3px_0_#121212]"
+          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-[130%] border border-ink bg-lime px-2.5 py-1 text-sm font-bold"
           style={{ left: drag.x, top: drag.y }}
         >
           {byId[drag.id].name}
@@ -235,14 +235,20 @@ function Slot({
   onTap: () => void;
 }) {
   const color =
-    state === "right" ? "bg-lime" : state === "wrong" ? "bg-signal text-white" : chip ? "bg-lime/80" : state === "ready" ? "bg-white" : "bg-white";
+    state === "right" ? "bg-[#d4e8c8]" : state === "wrong" ? "bg-signal text-white" : chip ? "bg-lime/80" : "bg-[#fffdf8]";
   const border = chip ? "border-solid" : "border-dashed";
-  const common = `absolute flex items-center justify-center border-2 border-ink ${border} ${color} px-1 text-center text-[10px] font-bold leading-none md:text-xs ${
+  const common = `absolute flex items-center justify-center border border-ink ${border} ${color} px-1 text-center text-[10px] font-bold leading-none md:text-xs ${
     shake ? "shake" : ""
   } ${state === "ready" && !chip ? "ring-4 ring-lime" : ""}`;
 
   if (part.labelBox) {
-    const [y1, x1, y2, x2] = part.labelBox;
+    // Pad the blank a little so no printed letters peek out around it.
+    const [y1, x1, y2, x2] = [
+      Math.max(0, part.labelBox[0] - 8),
+      Math.max(0, part.labelBox[1] - 8),
+      Math.min(1000, part.labelBox[2] + 8),
+      Math.min(1000, part.labelBox[3] + 8),
+    ];
     return (
       <>
         <button
@@ -260,7 +266,7 @@ function Slot({
         >
           {chip ? chip.name : "?"}
         </button>
-        {state === "wrong" && <span className="hotspot active" style={{ ...at(part.point), width: 16, height: 16, margin: "-8px 0 0 -8px" }} />}
+        {state === "wrong" && <span className="hotspot wrong" style={{ ...at(part.point), width: 16, height: 16, margin: "-8px 0 0 -8px" }} />}
       </>
     );
   }

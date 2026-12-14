@@ -1,6 +1,6 @@
 # Pagelight
 
-**Snap any textbook diagram. It comes alive, tests you, then tries to fool you.**
+**Snap any textbook diagram. It lights up, tests you, then tries to fool you.**
 
 Built for Ryze Hacks 2026, theme: AI in Education.
 
@@ -12,12 +12,20 @@ Built for Ryze Hacks 2026, theme: AI in Education.
 
 **Trust rule:** a label printed on your page shows solid. Anything the AI guessed shows dotted and says "AI guess, check your book".
 
-Three sample diagrams (heart, circuit, plant cell) are drawn by us and work without the AI, so the app can be tried with no photo.
+Three sample diagrams (heart, electric circuit, plant cell) load instantly without calling the AI, so judges can try it with no photo. Their parts were read by Gemini from the images, then checked by hand. The Catch the Lie rounds for the samples were written by us.
+
+## Image credits
+
+The sample images are not ours. They are used only as demo inputs for this student project:
+
+- Human heart: "The Human Heart, Anatomy and Blood Flow" illustration found online (source unknown).
+- Electric circuit: Orchids The International School (orchidsinternationalschool.com).
+- Plant cell: made on kuraplan.com.
 
 ## Tech
 
 - Next.js (App Router), TypeScript, Tailwind CSS
-- Google Gemini API (vision with structured JSON output), called only from the server route `src/app/api/read/route.ts`
+- Google Gemini API (Gemini 3.5 Flash, vision with structured JSON output), called only from the server route `src/app/api/read/route.ts`
 - Hosted on Vercel. No database and no login.
 
 ## Run it yourself

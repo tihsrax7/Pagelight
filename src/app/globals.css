@@ -2,12 +2,16 @@
 
 @theme inline {
   --color-paper: #f3efe4;
-  --color-paper-2: #e9e3d3;
-  --color-ink: #121212;
-  --color-lime: #c4f23a;
-  --color-signal: #ff4f1f;
-  --color-sky: #3d6bff;
-  --font-display: var(--font-display);
+  --color-paper-2: #ebe4d3;
+  --color-ink: #1d1b17;
+  /* lamp light: the glow on the page */
+  --color-lime: #f2b632;
+  --color-lamp: #f2b632;
+  --color-forest: #163d33;
+  --color-signal: #c4432b;
+  --color-sky: #1f6f66;
+  --font-display: var(--font-serif);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
 
@@ -15,119 +19,191 @@ html,
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-display), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
 body {
-  background-image: radial-gradient(rgba(18, 18, 18, 0.13) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(29, 27, 23, 0.14) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
-/* Hard-edged buttons with an offset shadow */
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.kicker {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(29, 27, 23, 0.6);
+}
+
+/* A sheet of paper lying on the desk */
+.sheet {
+  background: #fffdf8;
+  border: 1px solid rgba(29, 27, 23, 0.14);
+  box-shadow:
+    0 1px 0 rgba(29, 27, 23, 0.04),
+    0 18px 40px -22px rgba(29, 27, 23, 0.35);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  border: 2px solid var(--color-ink);
-  padding: 0.7rem 1.1rem;
-  font-weight: 700;
-  box-shadow: 4px 4px 0 var(--color-ink);
-  transition: transform 0.08s, box-shadow 0.08s;
+  gap: 0.55rem;
+  padding: 0.78rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.98rem;
+  border-radius: 3px;
+  border: 1px solid var(--color-ink);
+  transition:
+    transform 0.12s,
+    background 0.15s,
+    color 0.15s;
   user-select: none;
 }
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
 .btn:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--color-ink);
+  transform: translateY(1px);
 }
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: #fdf8ea;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #0f2e26;
+}
+.btn-lamp {
+  background: var(--color-lamp);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: rgba(29, 27, 23, 0.35);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.5);
+}
+.btn-dark {
+  background: var(--color-ink);
+  color: #fdf8ea;
 }
 
 .marker {
-  background: linear-gradient(transparent 55%, var(--color-lime) 55%, var(--color-lime) 92%, transparent 92%);
-  padding: 0 0.1em;
+  background: linear-gradient(transparent 58%, rgba(242, 182, 50, 0.75) 58%, rgba(242, 182, 50, 0.75) 90%, transparent 90%);
+  padding: 0 0.08em;
 }
 
-/* Glowing hotspot */
+/* Hotspot: a small lamp on the page */
 .hotspot {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  margin: -13px 0 0 -13px;
-  border-radius: 9999px;
-  background: var(--color-lime);
-  border: 2.5px solid var(--color-ink);
-  box-shadow: 0 0 0 0 rgba(196, 242, 58, 0.9);
-  animation: pulse 1.8s ease-out infinite;
-  cursor: pointer;
-}
-.hotspot.guessed {
-  background: #fff;
-  border-style: dashed;
-}
-.hotspot.active {
-  background: var(--color-signal);
-  animation: none;
-  box-shadow: 0 0 0 6px rgba(255, 79, 31, 0.3);
-}
-.hotspot.dim {
-  opacity: 0.35;
-  animation: none;
-}
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(196, 242, 58, 0.95);
-  }
-  70% {
-    box-shadow: 0 0 0 16px rgba(196, 242, 58, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(196, 242, 58, 0);
-  }
-}
-
-/* Moving flow dot */
-.flowdot {
   position: absolute;
   width: 22px;
   height: 22px;
   margin: -11px 0 0 -11px;
   border-radius: 9999px;
-  background: #fff;
-  border: 3px solid var(--color-signal);
-  box-shadow: 0 0 18px 6px rgba(255, 79, 31, 0.65);
-  transition: top 0.9s cubic-bezier(0.6, 0, 0.3, 1), left 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+  background: radial-gradient(circle, #fff6d6 0 30%, #f2b632 31% 100%);
+  border: 2px solid #fffdf8;
+  box-shadow:
+    0 0 0 1px rgba(29, 27, 23, 0.55),
+    0 0 0 0 rgba(242, 182, 50, 0.8);
+  animation: glow 2.2s ease-out infinite;
+  cursor: pointer;
+}
+.hotspot.guessed {
+  background: #fffdf8;
+  border: 2px dashed var(--color-forest);
+}
+.hotspot.active {
+  background: radial-gradient(circle, #fff6d6 0 28%, #163d33 29% 100%);
+  animation: none;
+  box-shadow:
+    0 0 0 1px #163d33,
+    0 0 0 7px rgba(242, 182, 50, 0.55),
+    0 0 26px 10px rgba(242, 182, 50, 0.45);
+}
+.hotspot.wrong {
+  background: var(--color-signal);
+  animation: none;
+  box-shadow: 0 0 0 6px rgba(196, 67, 43, 0.3);
+}
+.hotspot.dim {
+  opacity: 0.3;
+  animation: none;
+}
+@keyframes glow {
+  0% {
+    box-shadow:
+      0 0 0 1px rgba(29, 27, 23, 0.55),
+      0 0 0 0 rgba(242, 182, 50, 0.85);
+  }
+  70% {
+    box-shadow:
+      0 0 0 1px rgba(29, 27, 23, 0.55),
+      0 0 0 15px rgba(242, 182, 50, 0);
+  }
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(29, 27, 23, 0.55),
+      0 0 0 0 rgba(242, 182, 50, 0);
+  }
+}
+
+/* Moving flow light */
+.flowdot {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 9999px;
+  background: #fff8dc;
+  box-shadow:
+    0 0 0 3px #f2b632,
+    0 0 26px 12px rgba(242, 182, 50, 0.8);
+  transition:
+    top 0.9s cubic-bezier(0.6, 0, 0.3, 1),
+    left 0.9s cubic-bezier(0.6, 0, 0.3, 1);
   pointer-events: none;
 }
 
-/* Scanning line */
+/* A band of lamp light sweeping the page */
 .scanline {
   position: absolute;
   left: 0;
   right: 0;
-  height: 3px;
-  background: var(--color-lime);
-  box-shadow: 0 0 22px 8px rgba(196, 242, 58, 0.7);
-  animation: scan 1.6s ease-in-out infinite alternate;
+  height: 22%;
+  background: linear-gradient(180deg, rgba(242, 182, 50, 0) 0%, rgba(242, 182, 50, 0.35) 50%, rgba(242, 182, 50, 0) 100%);
+  animation: scan 1.8s ease-in-out infinite alternate;
 }
 @keyframes scan {
   from {
-    top: 0%;
+    top: -11%;
   }
   to {
-    top: 100%;
+    top: 89%;
   }
 }
 
 .fly-in {
-  animation: flyin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation: flyin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
 @keyframes flyin {
   from {
     opacity: 0;
-    transform: translateY(-40px) rotate(-6deg) scale(0.8);
+    transform: translateY(-14px);
   }
   to {
     opacity: 1;

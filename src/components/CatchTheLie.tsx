@@ -6,8 +6,8 @@ import type { LieRound, LoadedDiagram, Trick } from "@/lib/types";
 
 type Tutor = "tara" | "kabir";
 const TUTORS: Record<Tutor, { name: string; color: string; letter: string }> = {
-  tara: { name: "Tutor Tara", color: "#3d6bff", letter: "T" },
-  kabir: { name: "Tutor Kabir", color: "#d6338f", letter: "K" },
+  tara: { name: "Tutor Tara", color: "#1f6f66", letter: "T" },
+  kabir: { name: "Tutor Kabir", color: "#8a3b6f", letter: "K" },
 };
 
 export type LieResult = { pickedRight: boolean; provedRight: boolean; trick: Trick };
@@ -73,7 +73,7 @@ export default function CatchTheLie({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <div ref={stageRef} className="order-2 scroll-mt-4 lg:order-1">
         {phase === "prove" && (
-          <p className="mb-3 border-2 border-ink bg-lime px-3 py-2 font-bold">
+          <p className="mb-3 border border-ink bg-lime px-3 py-2 font-bold">
             Prove it! Tap the part that shows {TUTORS[picked!].name.split(" ")[1]} is right.
           </p>
         )}
@@ -87,7 +87,7 @@ export default function CatchTheLie({
                 aria-label={p.name}
                 disabled={phase !== "prove"}
                 onClick={() => prove(p.id)}
-                className={`hotspot ${p.labelSource === "guessed" ? "guessed" : ""} ${isWrongTap ? "active" : ""} ${
+                className={`hotspot ${p.labelSource === "guessed" ? "guessed" : ""} ${isWrongTap ? "wrong" : ""} ${
                   phase === "pick" ? "dim" : ""
                 } ${phase === "reveal" && !isProof && !isWrongTap ? "dim" : ""}`}
                 style={{ ...at(p.point), ...(isProof ? { width: 34, height: 34, margin: "-17px 0 0 -17px" } : {}) }}
@@ -96,7 +96,7 @@ export default function CatchTheLie({
           })}
           {phase === "reveal" && proofPart && (
             <span
-              className="pointer-events-none absolute -translate-x-1/2 translate-y-5 whitespace-nowrap border-2 border-ink bg-white px-2 py-0.5 text-xs font-bold"
+              className="pointer-events-none absolute -translate-x-1/2 translate-y-5 whitespace-nowrap sheet px-2 py-0.5 text-xs font-bold"
               style={at(proofPart.point)}
             >
               ✓ {proofPart.name}
@@ -107,22 +107,22 @@ export default function CatchTheLie({
 
       <aside className="order-1 flex flex-col gap-4 lg:order-2">
         <div className="flex items-center justify-between">
-          <p className="font-mono text-xs uppercase tracking-widest text-ink/60">
+          <p className="kicker text-ink/60">
             Round {idx + 1} of {rounds.length} · one tutor is lying
           </p>
           <div className="flex gap-1">
             {rounds.map((_, i) => (
               <span
                 key={i}
-                className={`h-3 w-6 border-2 border-ink ${
-                  i < results.length ? (results[i].pickedRight && results[i].provedRight ? "bg-lime" : "bg-signal") : "bg-white"
+                className={`h-3 w-6 border border-ink ${
+                  i < results.length ? (results[i].pickedRight && results[i].provedRight ? "bg-[#7fb069]" : "bg-signal") : "bg-white"
                 }`}
               />
             ))}
           </div>
         </div>
 
-        <h2 key={idx} className="fly-in text-2xl font-extrabold leading-tight">{round.question}</h2>
+        <h2 key={idx} className="fly-in text-2xl serif leading-tight">{round.question}</h2>
 
         <div className="grid gap-3">
           {(["tara", "kabir"] as Tutor[]).map((t) => {
@@ -132,8 +132,8 @@ export default function CatchTheLie({
             return (
               <div
                 key={`${idx}-${t}`}
-                className={`fly-in border-2 border-ink bg-white p-4 ${picked === t ? "shadow-[5px_5px_0_#121212]" : ""} ${
-                  revealLie ? "bg-signal/10" : revealTrue ? "bg-lime/30" : ""
+                className={`fly-in sheet p-4 ${picked === t ? "" : ""} ${
+                  revealLie ? "bg-signal/10" : revealTrue ? "bg-[#e3f0da]" : ""
                 }`}
                 style={{ borderLeft: `10px solid ${tutor.color}` }}
               >
@@ -144,13 +144,13 @@ export default function CatchTheLie({
                     </span>
                     {tutor.name}
                   </p>
-                  {revealLie && <span className="border-2 border-ink bg-signal px-2 py-0.5 font-mono text-[11px] uppercase text-white">Lying</span>}
-                  {revealTrue && <span className="border-2 border-ink bg-lime px-2 py-0.5 font-mono text-[11px] uppercase">Right</span>}
+                  {revealLie && <span className="border border-ink bg-signal px-2 py-0.5 font-mono text-[11px] uppercase text-white">Lying</span>}
+                  {revealTrue && <span className="border border-forest bg-forest px-2 py-0.5 font-mono text-[11px] uppercase text-paper">Right</span>}
                   {phase !== "reveal" && picked === t && <span className="font-mono text-[11px] uppercase">Your pick</span>}
                 </div>
                 <p className={`mt-2 text-[17px] leading-snug ${revealLie ? "line-through decoration-signal decoration-2" : ""}`}>“{says(t)}”</p>
                 {phase === "pick" && (
-                  <button className="btn mt-3 w-full bg-white py-2 text-sm" onClick={() => pick(t)}>
+                  <button className="btn btn-ghost mt-3 w-full py-2 text-sm" onClick={() => pick(t)}>
                     {tutor.name.split(" ")[1]} is right
                   </button>
                 )}
@@ -160,13 +160,13 @@ export default function CatchTheLie({
         </div>
 
         {phase === "reveal" && last && (
-          <div ref={revealRef} className="fly-in border-2 border-ink bg-white p-5 shadow-[4px_4px_0_#121212]">
-            <p className="text-2xl font-extrabold">
+          <div ref={revealRef} className="fly-in sheet p-5">
+            <p className="text-2xl serif">
               {caught ? "You caught the lie!" : last.pickedRight ? "Right tutor, wrong proof." : `${TUTORS[liar].name.split(" ")[1]} fooled you.`}
             </p>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               <span className="font-mono text-xs uppercase text-ink/60">The trick:</span>
-              <span className="border-2 border-ink bg-paper px-2 py-0.5 font-bold">{round.trick}</span>
+              <span className="border border-ink bg-paper px-2 py-0.5 font-bold">{round.trick}</span>
             </p>
             <p className="mt-3 text-lg leading-snug">
               <span className="marker font-bold">Fix:</span> {round.fix}
@@ -178,7 +178,7 @@ export default function CatchTheLie({
                 {!last.provedRight && tapped && ` You tapped ${diagram.parts.find((p) => p.id === tapped)?.name}.`}
               </p>
             )}
-            <button className="btn mt-4 w-full bg-ink text-paper" onClick={next}>
+            <button className="btn btn-primary mt-4 w-full" onClick={next}>
               {idx + 1 >= rounds.length ? "See my result →" : "Next round →"}
             </button>
           </div>
