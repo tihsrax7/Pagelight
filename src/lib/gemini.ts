@@ -6,7 +6,7 @@ const API = "https://generativelanguage.googleapis.com/v1beta/models";
 export function modelList(): string[] {
   const forced = process.env.GEMINI_MODEL?.trim();
   if (forced) return [forced];
-  return ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"];
+  return ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 }
 
 export class GeminiError extends Error {
@@ -34,6 +34,7 @@ export async function generateJson(parts: Part[], schema: object): Promise<unkno
     };
     // Google recommends no thinking for spotting things in images. It is also faster.
     if (model.includes("2.5")) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    else if (model.startsWith("gemini-3")) generationConfig.thinkingConfig = { thinkingLevel: "minimal" };
 
     let res: Response;
     try {
