@@ -22,35 +22,35 @@
 
 /* Light mode */
 :root {
-  --c-paper: #f3f6f2;
+  --c-paper: #f2f5fb;
   --c-card: #ffffff;
-  --c-soft: #e8f3ec;
-  --c-good: #d9f2e2;
-  --c-line: #dfe6e1;
-  --c-ink: #13201a;
-  --c-forest: #0c6b4e;
+  --c-soft: #e6eefc;
+  --c-good: #dcf3e4;
+  --c-line: #dbe3f0;
+  --c-ink: #0f172a;
+  --c-forest: #1d4ed8;
   --c-on-forest: #ffffff;
-  --c-lamp: #ffb703;
+  --c-lamp: #38bdf8;
   --c-signal: #e0503a;
-  --c-hero-a: #0b4d3a;
-  --c-hero-b: #0f7a58;
+  --c-hero-a: #0b1d4a;
+  --c-hero-b: #1e40af;
   color-scheme: light;
 }
 
 /* Dark mode */
 [data-theme="dark"] {
-  --c-paper: #0b1310;
-  --c-card: #131f1a;
-  --c-soft: #183027;
-  --c-good: #1d4a35;
-  --c-line: #253a31;
-  --c-ink: #e7f0eb;
-  --c-forest: #3dd598;
-  --c-on-forest: #062016;
-  --c-lamp: #ffc233;
+  --c-paper: #0a0f1d;
+  --c-card: #111a2e;
+  --c-soft: #17233f;
+  --c-good: #173b2a;
+  --c-line: #23304d;
+  --c-ink: #e6ecf7;
+  --c-forest: #60a5fa;
+  --c-on-forest: #071024;
+  --c-lamp: #38bdf8;
   --c-signal: #ff7461;
-  --c-hero-a: #0f2a21;
-  --c-hero-b: #11402f;
+  --c-hero-a: #0b1530;
+  --c-hero-b: #172f6b;
   color-scheme: dark;
 }
 
@@ -153,7 +153,7 @@ body {
 .btn-lamp {
   background: var(--color-lamp);
   border-color: var(--color-lamp);
-  color: #13201a;
+  color: #071024;
 }
 .btn-ghost {
   color: var(--color-ink);

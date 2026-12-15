@@ -45,14 +45,14 @@ export default function Home({
         className="relative overflow-hidden rounded-[28px] px-5 py-8 text-white md:px-10 md:py-12"
         style={{
           background:
-            "radial-gradient(circle at 78% 18%, rgba(255,183,3,0.35), transparent 42%), linear-gradient(135deg, var(--c-hero-a), var(--c-hero-b))",
+            "radial-gradient(circle at 78% 18%, rgba(56,189,248,0.35), transparent 42%), linear-gradient(135deg, var(--c-hero-a), var(--c-hero-b))",
         }}
       >
         <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div>
             <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">Free · No sign-up · Classes 6 to 12</span>
             <h1 className="serif mt-4 text-[2.6rem] leading-[1.02] md:text-[3.7rem]">
-              What do you want to <span className="text-[#ffb703]">study</span> today?
+              What do you want to <span className="text-[#7dd3fc]">study</span> today?
             </h1>
             <p className="mt-3 max-w-xl text-lg text-white/80">
               Type a topic. Pagelight gives you simple notes, a diagram that lights up, tests, and a tutor for your doubts.
@@ -71,9 +71,9 @@ export default function Home({
                 maxLength={120}
                 aria-label="Type a topic"
                 placeholder="e.g. How does the kidney filter blood?"
-                className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[17px] text-[#13201a] outline-none placeholder:text-[#13201a]/40"
+                className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[17px] text-[#0f172a] outline-none placeholder:text-[#0f172a]/40"
               />
-              <button className="btn btn-lamp" disabled={topic.trim().length < 2}>
+              <button className="btn btn-primary" disabled={topic.trim().length < 2}>
                 Teach me →
               </button>
             </form>
@@ -103,8 +103,8 @@ export default function Home({
 
       {/* Three ways to start */}
       <section className="mt-10 grid gap-3 sm:grid-cols-3">
-        <Tile color="#0c9b6c" tag="Notes · Tests" title="Learn a topic" text="Type it above, or open one from the Library below." cta="Pick a topic" onClick={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />
-        <Tile color="#f59e0b" tag="Snap · Learn · Play" title="Study a diagram" text="Snap a diagram from your book. Every part lights up." cta="Snap a diagram" onClick={onSnap} />
+        <Tile color="#2563eb" tag="Notes · Tests" title="Learn a topic" text="Type it above, or open one from the Library below." cta="Pick a topic" onClick={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />
+        <Tile color="#0d9488" tag="Snap · Learn · Play" title="Study a diagram" text="Snap a diagram from your book. Every part lights up." cta="Snap a diagram" onClick={onSnap} />
         <Tile color="#e0503a" tag="Your PDFs" title="Study Room" text="Add your own PDFs or notebook photos. The tutor answers only from them." cta="Open Study Room" onClick={onRoom} />
       </section>
 
@@ -118,7 +118,7 @@ export default function Home({
               <button onClick={stepAction[i]} className="panel group flex h-full w-full items-start gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-forest">
                 <span
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white"
-                  style={{ background: ["#0c9b6c", "#0c9b6c", "#f59e0b", "#f59e0b", "#e0503a", "#6d5bd0"][i] }}
+                  style={{ background: ["#2563eb", "#2563eb", "#0d9488", "#0d9488", "#e0503a", "#7c3aed"][i] }}
                 >
                   {i + 1}
                 </span>
