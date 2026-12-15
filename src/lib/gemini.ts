@@ -11,6 +11,9 @@ const BEST = "gemini-3.5-flash";
 const FAST = "gemini-3.5-flash-lite";
 /** How long we keep waiting for Flash after Flash-Lite has answered. */
 const GRACE_MS = 9000;
+/** After Flash says its free daily limit is used up, skip it for a while. */
+const SKIP_AFTER_LIMIT_MS = 20 * 60 * 1000;
+let bestBlockedUntil = 0;
 
 export class GeminiError extends Error {
   /** Short, safe notes on what each model answered. Helps debugging. Never holds the key. */
@@ -99,7 +102,14 @@ export async function generateJson(
     throw a.error;
   }
 
-  const best = run(BEST, 50000);
+  const skipBest = Date.now() < bestBlockedUntil;
+  if (skipBest) notes.push(`${BEST}: skipped, free limit used up`);
+  const best: Promise<Attempt> = skipBest
+    ? Promise.resolve({ ok: false, error: new GeminiError("The free AI limit is used up for now.", 429), model: BEST })
+    : run(BEST, 50000).then((a) => {
+        if (!a.ok && a.error.status === 429) bestBlockedUntil = Date.now() + SKIP_AFTER_LIMIT_MS;
+        return a;
+      });
   const fast = run(FAST, 40000);
   const fastResult = await fast;
 
