@@ -129,7 +129,7 @@ function NotesBody({ notes, onNext }: { notes: Notes; onNext: () => void }) {
 
 export function NextStep({ label, note, onClick }: { label: string; note?: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="group mt-12 flex w-full items-center gap-4 rounded-2xl bg-forest px-5 py-4 text-left text-on-forest transition hover:brightness-110">
+    <button onClick={onClick} className="group mt-12 flex w-full items-center gap-4 rounded-2xl grad px-5 py-4 text-left text-on-forest transition hover:brightness-110">
       <span className="flex-1">
         <span className="block text-xs font-semibold tracking-wide text-lamp">NEXT STEP</span>
         <span className="block text-lg font-semibold">{label}</span>

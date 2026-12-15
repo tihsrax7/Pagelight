@@ -87,7 +87,7 @@ export default function DoubtDesk({
     <>
     {!open && fab}
     <div className={docked ? `${open ? floating : "hidden"} ${dockedWide}` : floating}>
-      <div className="flex items-center justify-between border-b border-line bg-forest px-4 py-3 text-on-forest">
+      <div className="flex items-center justify-between border-b border-line grad px-4 py-3 text-on-forest">
         <div>
           <p className="serif text-2xl leading-none">Doubt Desk</p>
           <p className="mt-1 text-xs text-on-forest/70">Ask any study question. Answers in simple words.</p>

@@ -52,7 +52,7 @@ export default function Home({
           <div>
             <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">Free · No sign-up · Classes 6 to 12</span>
             <h1 className="serif mt-4 text-[2.6rem] leading-[1.02] md:text-[3.7rem]">
-              What do you want to <span className="text-[#7dd3fc]">study</span> today?
+              What do you want to <span className="grad-text">study</span> today?
             </h1>
             <p className="mt-3 max-w-xl text-lg text-white/80">
               Type a topic. Pagelight gives you simple notes, a diagram that lights up, tests, and a tutor for your doubts.
@@ -103,9 +103,9 @@ export default function Home({
 
       {/* Three ways to start */}
       <section className="mt-10 grid gap-3 sm:grid-cols-3">
-        <Tile color="#2563eb" tag="Notes · Tests" title="Learn a topic" text="Type it above, or open one from the Library below." cta="Pick a topic" onClick={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />
-        <Tile color="#0d9488" tag="Snap · Learn · Play" title="Study a diagram" text="Snap a diagram from your book. Every part lights up." cta="Snap a diagram" onClick={onSnap} />
-        <Tile color="#e0503a" tag="Your PDFs" title="Study Room" text="Add your own PDFs or notebook photos. The tutor answers only from them." cta="Open Study Room" onClick={onRoom} />
+        <Tile color="#2a4dff" tag="Notes · Tests" title="Learn a topic" text="Type it above, or open one from the Library below." cta="Pick a topic" onClick={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />
+        <Tile color="#7a2cff" tag="Snap · Learn · Play" title="Study a diagram" text="Snap a diagram from your book. Every part lights up." cta="Snap a diagram" onClick={onSnap} />
+        <Tile color="#ff4d6d" tag="Your PDFs" title="Study Room" text="Add your own PDFs or notebook photos. The tutor answers only from them." cta="Open Study Room" onClick={onRoom} />
       </section>
 
       {/* How it works */}
@@ -118,7 +118,7 @@ export default function Home({
               <button onClick={stepAction[i]} className="panel group flex h-full w-full items-start gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-forest">
                 <span
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white"
-                  style={{ background: ["#2563eb", "#2563eb", "#0d9488", "#0d9488", "#e0503a", "#7c3aed"][i] }}
+                  style={{ background: ["linear-gradient(135deg,#2a4dff,#4f7bff)", "linear-gradient(135deg,#2a4dff,#7a2cff)", "linear-gradient(135deg,#7a2cff,#b05cff)", "linear-gradient(135deg,#b05cff,#ff4d6d)", "linear-gradient(135deg,#ff4d6d,#ff8a5c)", "linear-gradient(135deg,#00b8e6,#2a7bff)"][i] }}
                 >
                   {i + 1}
                 </span>
@@ -210,6 +210,7 @@ function Tile({ color, tag, title, text, cta, onClick }: { color: string; tag: s
     <button
       onClick={onClick}
       className="panel group relative flex flex-col overflow-hidden p-5 pt-6 text-left transition hover:-translate-y-1 hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)]"
+      style={{ backgroundImage: `linear-gradient(160deg, ${color}1f, transparent 60%)` }}
     >
       <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
       <span className="self-start rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ background: `${color}22`, color }}>
@@ -217,7 +218,7 @@ function Tile({ color, tag, title, text, cta, onClick }: { color: string; tag: s
       </span>
       <span className="serif mt-3 text-2xl">{title}</span>
       <span className="mt-1 flex-1 text-sm text-ink/65">{text}</span>
-      <span className="mt-4 font-semibold text-forest">
+      <span className="mt-4 font-semibold" style={{ color }}>
         {cta} <span className="inline-block transition group-hover:translate-x-1">→</span>
       </span>
     </button>

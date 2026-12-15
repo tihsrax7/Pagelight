@@ -73,18 +73,18 @@ export default function Workspace({
                 <button
                   onClick={() => toStep(n)}
                   aria-current={now ? "step" : undefined}
-                  className={`flex w-full gap-3 rounded-xl px-2 py-2.5 text-left transition ${now ? "bg-forest text-on-forest" : "hover:bg-paper"}`}
+                  className={`flex w-full gap-3 rounded-xl px-2 py-2.5 text-left transition ${now ? "grad text-white" : "hover:bg-paper"}`}
                 >
                   <span
                     className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                      now ? "bg-lamp text-ink" : visited.has(n) ? "bg-forest/15 text-forest" : "border border-line text-ink/50"
+                      now ? "bg-white text-[#2a4dff]" : visited.has(n) ? "bg-forest/15 text-forest" : "border border-line text-ink/50"
                     }`}
                   >
                     {visited.has(n) && !now ? "✓" : n}
                   </span>
                   <span>
                     <span className="block text-[15px] font-semibold leading-tight">{t}</span>
-                    <span className={`block text-xs ${now ? "text-on-forest/70" : "text-ink/50"}`}>{d}</span>
+                    <span className={`block text-xs ${now ? "text-white/75" : "text-ink/50"}`}>{d}</span>
                   </span>
                 </button>
               </li>

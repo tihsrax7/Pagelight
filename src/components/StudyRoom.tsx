@@ -214,7 +214,7 @@ export default function StudyRoom() {
 
         {/* Tutor */}
         <section className="sheet flex min-h-[520px] flex-col lg:h-[calc(100dvh-14rem)] lg:min-h-[560px]">
-          <div className="flex items-center justify-between bg-forest px-5 py-3 text-on-forest">
+          <div className="flex items-center justify-between grad px-5 py-3 text-on-forest">
             <p className="serif text-2xl leading-none">Ask your material</p>
             <p className="kicker !text-lamp">Answers only from your sources</p>
           </div>

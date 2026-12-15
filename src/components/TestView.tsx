@@ -121,7 +121,7 @@ export default function TestView({
       {test && finished && (
         <section className="fly-in mt-8">
           <div className="sheet overflow-hidden">
-            <div className="flex items-center justify-between bg-forest px-5 py-3 text-on-forest">
+            <div className="flex items-center justify-between grad px-5 py-3 text-on-forest">
               <p className="kicker !text-on-forest/70">Your score</p>
               <p className="kicker !text-lamp capitalize">{level}</p>
             </div>
