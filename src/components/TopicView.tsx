@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { speak } from "@/lib/image";
 import type { Notes } from "@/lib/library";
+import { track } from "@/lib/progress";
 
 const cacheKey = (topic: string) => `pagelight:notes:${topic.trim().toLowerCase()}`;
 
@@ -18,6 +19,7 @@ export default function TopicView({ topic, subject, onNext }: { topic: string; s
         const cached = localStorage.getItem(cacheKey(topic));
         if (cached) {
           setNotes(JSON.parse(cached));
+          track.notes(topic, subject);
           return;
         }
       } catch {}
@@ -33,6 +35,7 @@ export default function TopicView({ topic, subject, onNext }: { topic: string; s
         if (!res.ok || !data.notes) throw new Error(data.error || "Something went wrong. Please try again.");
         if (cancelled) return;
         setNotes(data.notes);
+        track.notes(topic, subject);
         try {
           localStorage.setItem(cacheKey(topic), JSON.stringify(data.notes));
         } catch {}

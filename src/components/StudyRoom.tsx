@@ -7,10 +7,10 @@ import { MAX_SOURCES, loadSources, pickChunks, readPdf, saveSources, type Chunk,
 type Msg = { role: "student" | "tutor"; text: string; chunks?: Chunk[]; cites?: number[]; found?: boolean };
 
 const ACTIONS: [string, string, boolean][] = [
-  ["Summarise", "Give me a short summary of my material.", true],
-  ["Key points", "List the key points I must revise from my material.", true],
-  ["Quiz me", "Quiz me with 3 questions from my material, answers at the end.", true],
-  ["Explain simply", "Pick the hardest idea in my material and explain it simply.", true],
+  ["Summary", "Give me a short summary of my files.", true],
+  ["Main points", "List the main points I should revise.", true],
+  ["Quiz me", "Ask me 3 questions from my files, with answers at the end.", true],
+  ["Explain easily", "Explain the hardest idea in my files in easy words.", true],
 ];
 
 const newId = () => Math.random().toString(36).slice(2, 10);
@@ -37,7 +37,7 @@ export default function StudyRoom() {
 
   function store(next: Source[]) {
     if (!saveSources(next)) {
-      setNotice("Your browser is out of space for more material. Remove a source and try again.");
+      setNotice("Your browser is full. Remove a file and try again.");
       return false;
     }
     setSources(next);
@@ -45,7 +45,7 @@ export default function StudyRoom() {
   }
 
   async function addPdf(file: File) {
-    if (sources.length >= MAX_SOURCES) return setNotice(`You can keep up to ${MAX_SOURCES} sources. Remove one first.`);
+    if (sources.length >= MAX_SOURCES) return setNotice(`You can keep up to ${MAX_SOURCES} files. Remove one first.`);
     setNotice(null);
     setBusy(`Reading ${file.name}…`);
     try {
@@ -65,7 +65,7 @@ export default function StudyRoom() {
   }
 
   async function addPhotos(files: File[]) {
-    if (sources.length >= MAX_SOURCES) return setNotice(`You can keep up to ${MAX_SOURCES} sources. Remove one first.`);
+    if (sources.length >= MAX_SOURCES) return setNotice(`You can keep up to ${MAX_SOURCES} files. Remove one first.`);
     setNotice(null);
     const pages: Page[] = [];
     let firstTitle = "";
@@ -100,7 +100,7 @@ export default function StudyRoom() {
   async function ask(text: string, spread = false) {
     const q = text.trim();
     if (!q || thinking) return;
-    if (!sources.length) return setNotice("Add a PDF or notebook photos first. I only answer from your material.");
+    if (!sources.length) return setNotice("Add a PDF or notebook photos first. I only answer from your files.");
     const chunks = pickChunks(sources, q + " " + (messages.findLast((m) => m.role === "student")?.text ?? ""), spread ? 8 : 6, spread);
     const next: Msg[] = [...messages, { role: "student", text: q }];
     setMessages(next);
@@ -131,7 +131,7 @@ export default function StudyRoom() {
     <main className="mx-auto max-w-7xl px-4 pb-10 pt-6 md:px-6">
       <div className="pb-2">
         <p className="kicker">Study Room · your books, your tutor</p>
-        <h1 className="serif mt-1 text-[2.6rem] leading-[1] md:text-6xl">Study from your own material.</h1>
+        <h1 className="serif mt-1 text-[2.6rem] leading-[1] md:text-6xl">Study from your own books and notes.</h1>
         <p className="mt-3 max-w-2xl text-ink/70">
           Add your PDFs or photos of your notebook. The tutor teaches and answers <b>only</b> from them, and every answer shows the page it came from.
         </p>
@@ -141,7 +141,7 @@ export default function StudyRoom() {
         {/* Sources */}
         <aside>
           <div className="flex items-baseline justify-between">
-            <p className="kicker">Your sources</p>
+            <p className="kicker">Your files</p>
             <p className="font-mono text-xs text-ink/50">
               {sources.length}/{MAX_SOURCES} · {pageCount} pages
             </p>
@@ -215,15 +215,15 @@ export default function StudyRoom() {
         {/* Tutor */}
         <section className="sheet flex min-h-[520px] flex-col lg:h-[calc(100dvh-14rem)] lg:min-h-[560px]">
           <div className="flex items-center justify-between grad px-5 py-3 text-on-forest">
-            <p className="serif text-2xl leading-none">Ask your material</p>
-            <p className="kicker !text-lamp">Answers only from your sources</p>
+            <p className="serif text-2xl leading-none">Ask your files</p>
+            <p className="kicker !text-lamp">Answers only from your files</p>
           </div>
           <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-5" aria-live="polite">
             {messages.length === 0 && (
               <div>
                 <p className="text-ink/70">
                   {sources.length
-                    ? "Ask anything about your material, or start with one of these:"
+                    ? "Ask anything about your files, or tap one of these:"
                     : "Add a source on the left, then ask anything about it. Or try one of these once it is added:"}
                 </p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -274,7 +274,7 @@ export default function StudyRoom() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={500}
-              placeholder={sources.length ? "Ask about your material…" : "Add a source first"}
+              placeholder={sources.length ? "Ask anything about your files…" : "Add a file first"}
               className="min-w-0 flex-1 border border-ink/25 bg-paper/50 px-3 py-2.5 text-[16px] outline-none focus:border-forest"
             />
             <button className="btn btn-lamp px-4" disabled={thinking || !input.trim() || !sources.length}>
@@ -293,7 +293,7 @@ function Answer({ m }: { m: Msg }) {
   const parts = m.text.split(/(\[\d+(?:,\s*\d+)*\])/g);
   return (
     <div className={`mr-4 border-l-[3px] pl-3 ${m.found === false ? "border-signal" : "border-lamp"}`}>
-      {m.found === false && <p className="kicker !text-signal">Not in your material</p>}
+      {m.found === false && <p className="kicker !text-signal">Not in your files</p>}
       <p className="whitespace-pre-line leading-relaxed">
         {parts.map((p, i) => {
           const nums = p.match(/^\[(.+)\]$/)?.[1].split(/,\s*/).map(Number);

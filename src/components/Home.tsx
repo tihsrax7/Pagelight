@@ -12,8 +12,10 @@ export default function Home({
   onSnap,
   onSample,
   onRoom,
+  onRevise,
   onAsk,
 }: {
+  onRevise: () => void;
   onTopic: (topic: string, subject?: string) => void;
   onSnap: () => void;
   onSample: (id: string) => void;
@@ -102,10 +104,11 @@ export default function Home({
       </section>
 
       {/* Three ways to start */}
-      <section className="mt-10 grid gap-3 sm:grid-cols-3">
+      <section className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile color="#2a4dff" tag="Notes · Tests" title="Learn a topic" text="Type it above, or open one from the Library below." cta="Pick a topic" onClick={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />
         <Tile color="#7a2cff" tag="Snap · Learn · Play" title="Study a diagram" text="Snap a diagram from your book. Every part lights up." cta="Snap a diagram" onClick={onSnap} />
         <Tile color="#ff4d6d" tag="Your PDFs" title="Study Room" text="Add your own PDFs or notebook photos. The tutor answers only from them." cta="Open Study Room" onClick={onRoom} />
+        <Tile color="#00a8d6" tag="Cards · Progress" title="Revise and see progress" text="Flash cards, what to revise today, and your progress with scores and streaks." cta="Open Revise" onClick={onRevise} />
       </section>
 
       {/* How it works */}

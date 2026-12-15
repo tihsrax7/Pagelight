@@ -9,8 +9,10 @@ export default function TopBar({
   onBack,
   onHome,
   onRoom,
+  onRevise,
   crumbs,
 }: {
+  onRevise: () => void;
   canBack: boolean;
   onBack: () => void;
   onHome: () => void;
@@ -44,6 +46,9 @@ export default function TopBar({
           <ThemeToggle />
           <button onClick={onHome} className="chip">
             Home
+          </button>
+          <button onClick={onRevise} className="chip">
+            Revise
           </button>
           <button onClick={onRoom} className="chip hidden sm:inline-flex">
             Study Room

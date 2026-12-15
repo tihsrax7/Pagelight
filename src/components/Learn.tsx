@@ -144,7 +144,7 @@ export default function Learn({
 
         <div className="sheet p-4">
           <div className="flex items-center justify-between">
-            <p className="kicker text-ink/60">Parts explored</p>
+            <p className="kicker text-ink/60">Parts you have seen</p>
             <p className="font-mono text-sm font-bold">
               {seen.size}/{diagram.parts.length}
             </p>

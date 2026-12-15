@@ -6,12 +6,13 @@ import TopBar from "./TopBar";
 import Workspace, { type StudyState } from "./Workspace";
 import StudyRoom from "./StudyRoom";
 import DoubtDesk from "./DoubtDesk";
+import Revise, { type ReviseTab } from "./Revise";
 import { PATH } from "./StudyPath";
 import { addRecent } from "@/lib/recent";
 import { shrinkImage } from "@/lib/image";
 import { SAMPLES } from "@/lib/samples";
 
-type Screen = { name: "home" } | StudyState | { name: "room" };
+type Screen = { name: "home" } | StudyState | { name: "room" } | { name: "revise"; tab: ReviseTab };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -50,6 +51,13 @@ export default function App() {
       return { ...n, stack };
     });
   }
+  function patchRevise(tab: ReviseTab) {
+    setNav((n) => {
+      const stack = [...n.stack];
+      stack[n.i] = { name: "revise", tab };
+      return { ...n, stack };
+    });
+  }
   function goStudy(patch: Partial<StudyState>) {
     const cur = screen.name === "study" ? screen : ({ name: "study", step: 2, level: "learn" } as StudyState);
     push({ ...cur, ...patch });
@@ -57,6 +65,7 @@ export default function App() {
 
   const goHome = () => push({ name: "home" });
   const goRoom = () => push({ name: "room" });
+  const goRevise = (tab: ReviseTab = "today") => push({ name: "revise", tab });
   const back = () => (nav.i > 0 ? history.back() : goHome());
 
   const openTopic = (topic: string, subject?: string) => {
@@ -102,17 +111,18 @@ export default function App() {
 
   let crumbs: { label: string; onClick?: () => void }[] = [];
   if (screen.name === "room") crumbs = [{ label: "Study Room" }];
+  if (screen.name === "revise") crumbs = [{ label: "Revise and see progress" }];
   if (screen.name === "study") {
     const t = screen.topic ?? screen.loaded?.diagram.title ?? "New diagram";
-    crumbs = [{ label: t, onClick: screen.step !== 2 && screen.topic ? () => goStudy({ step: 2 }) : undefined }, { label: PATH[screen.step - 1][0] }];
+    crumbs = [{ label: t, onClick: screen.step !== 2 && screen.topic ? () => goStudy({ step: 2 }) : undefined }, { label: screen.step === 7 ? "Flash cards" : PATH[screen.step - 1][0] }];
   }
 
   return (
     <>
-      <TopBar canBack={nav.i > 0} onBack={back} onHome={goHome} onRoom={goRoom} crumbs={crumbs} />
+      <TopBar canBack={nav.i > 0} onBack={back} onHome={goHome} onRoom={goRoom} onRevise={() => goRevise()} crumbs={crumbs} />
       {screen.name === "home" && (
         <>
-          <Home onTopic={openTopic} onSnap={snap} onSample={openSample} onRoom={goRoom} onAsk={() => setHomeChat(true)} />
+          <Home onTopic={openTopic} onSnap={snap} onSample={openSample} onRoom={goRoom} onRevise={() => goRevise()} onAsk={() => setHomeChat(true)} />
           <DoubtDesk open={homeChat} onOpenChange={setHomeChat} />
         </>
       )}
@@ -127,6 +137,16 @@ export default function App() {
         />
       )}
       {screen.name === "room" && <StudyRoom />}
+      {screen.name === "revise" && (
+        <Revise
+          tab={screen.tab}
+          onTab={(tab) => patchRevise(tab)}
+          onOpen={(topic, subject, step) => {
+            addRecent({ kind: "topic", title: topic, subject });
+            push({ name: "study", topic, subject, step, level: "learn" });
+          }}
+        />
+      )}
     </>
   );
 }

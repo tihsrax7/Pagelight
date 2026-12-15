@@ -6,6 +6,8 @@ import TestView from "./TestView";
 import DiagramView, { type Tab } from "./DiagramView";
 import Scan from "./Scan";
 import DoubtDesk from "./DoubtDesk";
+import FlashCards from "./FlashCards";
+import { track } from "@/lib/progress";
 import { PATH } from "./StudyPath";
 import { SAMPLES } from "@/lib/samples";
 import type { LoadedDiagram } from "@/lib/types";
@@ -91,6 +93,18 @@ export default function Workspace({
             );
           })}
         </ol>
+        <p className="mt-5 px-2 text-xs font-semibold text-ink/50">MORE</p>
+        <button
+          onClick={() => topic && toStep(7)}
+          disabled={!topic}
+          className={`mt-1 flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition disabled:opacity-40 ${s.step === 7 ? "grad text-white" : "hover:bg-paper"}`}
+        >
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line text-xs">❖</span>
+          <span>
+            <span className="block text-[15px] font-semibold leading-tight">Flash cards</span>
+            <span className={`block text-xs ${s.step === 7 ? "text-white/75" : "text-ink/50"}`}>Quick cards to help you remember.</span>
+          </span>
+        </button>
       </aside>
 
       {/* Main */}
@@ -104,11 +118,18 @@ export default function Workspace({
               </button>
             </li>
           ))}
+          {topic && (
+            <li className="shrink-0">
+              <button className="chip" aria-pressed={s.step === 7} onClick={() => toStep(7)}>
+                ❖ Flash cards
+              </button>
+            </li>
+          )}
         </ol>
 
         <div className="panel p-5 md:p-8">
           <p className="text-xs font-semibold text-forest">
-            STEP {s.step} OF 6 · {PATH[s.step - 1][0].toUpperCase()}
+            {s.step === 7 ? "MORE · FLASH CARDS" : `STEP ${s.step} OF 6 · ${PATH[s.step - 1][0].toUpperCase()}`}
           </p>
           <div className="mt-4">
             {(s.step === 2 || s.step === 5) && !topic && <NeedTopic onChangeTopic={onChangeTopic} />}
@@ -132,6 +153,7 @@ export default function Workspace({
                   onTab={(t) => go({ level: t, step: t === "learn" ? 3 : 4 })}
                   onNewDiagram={() => go({ loaded: undefined, scan: undefined, step: 3, level: "learn" })}
                   onNext={() => toStep(5)}
+                  onTestScore={(sc, total) => track.diagram(topic ?? s.loaded!.diagram.title, s.loaded!.diagram.title, sc, total)}
                 />
               </div>
             )}
@@ -141,6 +163,8 @@ export default function Workspace({
                 <TestView key={topic} topic={topic} subject={s.subject} onNext={() => toStep(6)} onAsk={(q) => ask(q)} />
               </div>
             )}
+
+            {s.step === 7 && topic && <FlashCards key={topic} topic={topic} subject={s.subject} />}
 
             {s.step === 6 && (
               <div>

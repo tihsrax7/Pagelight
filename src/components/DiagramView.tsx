@@ -21,7 +21,9 @@ export default function DiagramView({
   onTab,
   onNewDiagram,
   onNext,
+  onTestScore,
 }: {
+  onTestScore?: (score: number, total: number) => void;
   loaded: LoadedDiagram;
   tab: Tab;
   onTab: (t: Tab) => void;
@@ -125,7 +127,10 @@ export default function DiagramView({
           <TestIt
             loaded={loaded}
             onBackToLearn={() => openTab("learn")}
-            onScore={(s) => setTestScore((old) => Math.max(old ?? 0, s))}
+            onScore={(s) => {
+              setTestScore((old) => Math.max(old ?? 0, s));
+              onTestScore?.(s, diagram.parts.length);
+            }}
             onNext={() => openTab("lie")}
           />
         )}
@@ -133,7 +138,7 @@ export default function DiagramView({
           <>
             {(lie.status === "loading" || lie.status === "idle") && (
               <div className="mx-auto max-w-md sheet p-6 text-center">
-                <p className="kicker text-signal">Boss level</p>
+                <p className="kicker text-signal">Last level</p>
                 <p className="mt-2 text-xl font-bold">Two tutors are studying your diagram. One of them is about to lie…</p>
                 <div className="mx-auto mt-4 h-2 w-40 animate-pulse border border-ink bg-signal" />
               </div>

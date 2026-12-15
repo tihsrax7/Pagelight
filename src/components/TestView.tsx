@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NextStep } from "./TopicView";
+import { track } from "@/lib/progress";
 
 type Q = { question: string; options: string[]; answer: number; why: string; kind: string };
 type Level = "easy" | "mixed" | "hard";
@@ -57,13 +58,14 @@ export default function TestView({
 
   useEffect(() => {
     if (!finished || !test) return;
+    track.test(topic, score, total);
     try {
       const key = "pagelight:tests";
       const list = JSON.parse(localStorage.getItem(key) || "[]") as { topic: string; score: number; total: number; at: number }[];
       list.unshift({ topic: test.title, score, total, at: Date.now() });
       localStorage.setItem(key, JSON.stringify(list.slice(0, 20)));
     } catch {}
-  }, [finished, test, score, total]);
+  }, [finished, test, score, total, topic]);
 
   return (
     <div>
@@ -89,7 +91,7 @@ export default function TestView({
 
       {!test && !error && (
         <div className="mt-16 text-center">
-          <p className="kicker">Setting your paper</p>
+          <p className="kicker">Making your test…</p>
           <div className="mx-auto mt-6 h-1 w-48 animate-pulse bg-lamp" />
         </div>
       )}

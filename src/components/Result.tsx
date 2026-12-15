@@ -30,7 +30,7 @@ export default function Result({
     <div className="mx-auto max-w-2xl">
       <div className="fly-in sheet">
         <div className="flex items-center justify-between border-b border-transparent grad px-5 py-3 text-on-forest">
-          <p className="kicker !text-on-forest/70">Pagelight · result</p>
+          <p className="kicker !text-on-forest/70">Your result</p>
           <p className="kicker !text-lamp">{loaded.diagram.subject}</p>
         </div>
         <div className="p-5 md:p-7">
@@ -38,11 +38,11 @@ export default function Result({
           <div className="mt-6 grid grid-cols-3 border border-ink">
             <Stat label="Learn it" value={`${explored}/${total}`} note="parts explored" />
             <Stat label="Test it" value={testScore === null ? "–" : `${testScore}/${total}`} note="labels right" border />
-            <Stat label="Catch the Lie" value={`${liePoints}/${lie.length * 2}`} note="picks + proofs" border />
+            <Stat label="Catch the Lie" value={`${liePoints}/${lie.length * 2}`} note="right answers" border />
           </div>
 
           <div className="mt-6">
-            <p className="kicker text-ink/60">What fooled you</p>
+            <p className="kicker text-ink/60">Tricks that fooled you</p>
             {fooled.length === 0 ? (
               <p className="mt-2 text-xl font-bold">
                 Nothing! <span className="marker">No tutor could fool you.</span>

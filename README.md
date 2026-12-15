@@ -17,6 +17,7 @@ Also:
 - **Type a topic.** Type any school topic and get AI short notes, key words and a common trap students fall for, then your next steps.
 - **Test yourself.** A fresh 8-question test on any topic (easy, mixed or hard). Each answer is explained, mistakes are reviewed, and recent scores are kept on your device.
 - **Study Room.** Add your own PDFs or photos of your notebook. The tutor answers only from them and shows the page each answer came from. PDF text is read in the browser (pdf.js); only the few matching pages are sent to Gemini for each answer. Photos are turned into text by Gemini.
+- **Revise and see progress.** Flash cards for any topic (AI-made, flip and mark Got it / Again), a "Revise today" list (weak test scores and topics not seen for a while come first), and a progress page with days in a row, tests, best scores and a 4-week calendar. All saved on your device.
 - **Doubt Desk.** An AI tutor chat on every page that knows what you are studying.
 - **Library.** Pick a stream (PCM, PCB, PCMB, Commerce, Arts or Class 10), then a subject, then a lesson, and get short notes to revise. Only the lesson names are stored; the notes are written by AI in its own words and saved on your device.
 

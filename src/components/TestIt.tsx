@@ -202,7 +202,7 @@ export default function TestIt({
                 Back to Learn it
               </button>
               <button className="btn btn-primary w-full" onClick={onNext}>
-                Boss level: Catch the Lie →
+                Last level: Catch the Lie →
               </button>
             </div>
           </div>
