@@ -1,7 +1,7 @@
 import { GeminiError, generateJson } from "@/lib/gemini";
 import { TRICKS, type LieRound, type Trick } from "@/lib/types";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const SCHEMA = {
   type: "OBJECT",

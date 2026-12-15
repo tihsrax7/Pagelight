@@ -1,16 +1,16 @@
 import { cleanDiagram } from "@/lib/clean";
 import { GeminiError, generateJson } from "@/lib/gemini";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const PROMPT = `You are reading a photo of a school textbook diagram (for example NCERT or CBSE, classes 6 to 12).
 
-Find every part that has a printed label on the page. For each part give:
+Find the parts that have a printed label on the page. If there are more than 16 labels, keep the 16 most important ones for a student. For each part give:
 - name: the label text exactly as printed. Fix only obvious spelling errors from the photo.
 - labelSource: "printed".
 - point: [y, x] for a spot ON THE STRUCTURE the label names (follow the leader line from the label to where it touches the structure; do not point at the label text). Use a 0 to 1000 scale for both y and x.
 - labelBox: [ymin, xmin, ymax, xmax] tightly around the printed label text, on a 0 to 1000 scale.
-- oneLine: what this part is or does, in at most 18 simple words, correct for the textbook, for a 14 year old.
+- oneLine: what this part is or does, in at most 16 simple words, correct for the textbook, for a 14 year old.
 
 If a very important part is clearly drawn but has no label, you may add up to 2 of them with labelSource "guessed" and labelBox null.
 

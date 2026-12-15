@@ -22,7 +22,7 @@ export default function Scan({
   const [step, setStep] = useState(0);
   useEffect(() => {
     if (error) return;
-    const t = setInterval(() => setStep((s) => (s + 1) % STEPS.length), 1300);
+    const t = setInterval(() => setStep((s) => s + 1), 1300);
     return () => clearInterval(t);
   }, [error]);
 
@@ -54,7 +54,7 @@ export default function Scan({
         </div>
       ) : (
         <p className="mt-8 text-center font-mono text-sm uppercase tracking-widest" aria-live="polite">
-          {STEPS[step]}
+          {step < 14 ? STEPS[step % STEPS.length] : "Lots of labels here. Big diagrams can take up to a minute…"}
         </p>
       )}
     </main>
