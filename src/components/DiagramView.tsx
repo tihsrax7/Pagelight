@@ -95,6 +95,14 @@ export default function DiagramView({ loaded, onHome }: { loaded: LoadedDiagram;
         ))}
       </nav>
 
+      <p className="mt-3 text-ink/65">
+        {tab === "learn"
+          ? "Level 1: tap any glowing dot to see what that part does. Learn them all, then test yourself."
+          : tab === "test"
+            ? "Level 2: the labels have come off. Put each one back in its blank, then check your score."
+            : "Level 3: two AI tutors answer a question about this diagram. One is lying. Pick who is right, then prove it on the diagram."}
+      </p>
+
       <div className="mt-5">
         {tab === "learn" && (
           <Learn loaded={loaded} seen={seen} onSeen={(id) => setSeen((s) => new Set(s).add(id))} onDone={() => openTab("test")} />

@@ -5,6 +5,8 @@ import Home from "./Home";
 import Scan from "./Scan";
 import DiagramView from "./DiagramView";
 import TopicView from "./TopicView";
+import DoubtDesk from "./DoubtDesk";
+import { addRecent } from "@/lib/recent";
 import { shrinkImage } from "@/lib/image";
 import { SAMPLES } from "@/lib/samples";
 import type { LoadedDiagram } from "@/lib/types";
@@ -20,6 +22,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [lastFile, setLastFile] = useState<File | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
 
   async function readPhoto(file: File) {
     setLastFile(file);
@@ -53,6 +56,7 @@ export default function App() {
   async function openSample(id: string) {
     const s = SAMPLES.find((x) => x.id === id);
     if (!s) return;
+    addRecent({ kind: "sample", title: s.label, sampleId: s.id });
     setScreen({ name: "scan", imageSrc: s.src, aspect: s.aspect });
     await wait(1400);
     setScreen({ name: "diagram", loaded: { diagram: s.diagram, imageSrc: s.src, aspect: s.aspect, sampleId: s.id, lie: s.lie } });
@@ -64,14 +68,20 @@ export default function App() {
   };
   const openTopic = (topic: string, subject?: string) => {
     setScreen({ name: "topic", topic, subject });
+    addRecent({ kind: "topic", title: topic, subject });
     window.scrollTo({ top: 0 });
   };
 
-  if (screen.name === "home") return <Home onPhoto={readPhoto} onSample={openSample} onTopic={openTopic} />;
-  if (screen.name === "topic")
-    return <TopicView key={screen.topic} topic={screen.topic} subject={screen.subject} onHome={goHome} onSnap={goHome} />;
-  if (screen.name === "scan")
-    return (
+  const context =
+    screen.name === "diagram" ? screen.loaded.diagram.title : screen.name === "topic" ? screen.topic : undefined;
+
+  let page: React.ReactNode;
+  if (screen.name === "home")
+    page = <Home onPhoto={readPhoto} onSample={openSample} onTopic={openTopic} onAsk={() => setChatOpen(true)} />;
+  else if (screen.name === "topic")
+    page = <TopicView key={screen.topic} topic={screen.topic} subject={screen.subject} onHome={goHome} onSnap={goHome} />;
+  else if (screen.name === "scan")
+    page = (
       <Scan
         imageSrc={screen.imageSrc}
         aspect={screen.aspect}
@@ -80,5 +90,12 @@ export default function App() {
         onHome={goHome}
       />
     );
-  return <DiagramView key={screen.loaded.imageSrc.slice(-40)} loaded={screen.loaded} onHome={goHome} />;
+  else page = <DiagramView key={screen.loaded.imageSrc.slice(-40)} loaded={screen.loaded} onHome={goHome} />;
+
+  return (
+    <>
+      {page}
+      <DoubtDesk context={context} open={chatOpen} onOpenChange={setChatOpen} />
+    </>
+  );
 }

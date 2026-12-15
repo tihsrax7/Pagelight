@@ -266,7 +266,7 @@ function Slot({
         >
           {chip ? chip.name : "?"}
         </button>
-        {state === "wrong" && <span className="hotspot wrong" style={{ ...at(part.point), width: 16, height: 16, margin: "-8px 0 0 -8px" }} />}
+        {state === "wrong" && <span className="hotspot wrong" style={at(part.point)} />}
       </>
     );
   }

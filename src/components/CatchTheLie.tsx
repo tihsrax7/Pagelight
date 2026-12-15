@@ -90,13 +90,13 @@ export default function CatchTheLie({
                 className={`hotspot ${p.labelSource === "guessed" ? "guessed" : ""} ${isWrongTap ? "wrong" : ""} ${
                   phase === "pick" ? "dim" : ""
                 } ${phase === "reveal" && !isProof && !isWrongTap ? "dim" : ""}`}
-                style={{ ...at(p.point), ...(isProof ? { width: 34, height: 34, margin: "-17px 0 0 -17px" } : {}) }}
+                style={{ ...at(p.point), ...(isProof ? { width: 20, height: 20, margin: "-10px 0 0 -10px" } : {}) }}
               />
             );
           })}
           {phase === "reveal" && proofPart && (
             <span
-              className="pointer-events-none absolute -translate-x-1/2 translate-y-5 whitespace-nowrap sheet px-2 py-0.5 text-xs font-bold"
+              className="pointer-events-none absolute -translate-x-1/2 translate-y-3 whitespace-nowrap sheet px-2 py-0.5 text-xs font-bold"
               style={at(proofPart.point)}
             >
               ✓ {proofPart.name}

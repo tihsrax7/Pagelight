@@ -111,17 +111,23 @@ body {
 /* Hotspot: a small lamp on the page */
 .hotspot {
   position: absolute;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
   border-radius: 9999px;
-  background: radial-gradient(circle, #fff6d6 0 30%, #f2b632 31% 100%);
-  border: 2px solid #fffdf8;
+  background: radial-gradient(circle, #fff6d6 0 26%, #f2b632 27% 100%);
+  border: 1.5px solid #fffdf8;
   box-shadow:
     0 0 0 1px rgba(29, 27, 23, 0.55),
     0 0 0 0 rgba(242, 182, 50, 0.8);
   animation: glow 2.2s ease-out infinite;
   cursor: pointer;
+}
+.hotspot::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 9999px;
 }
 .hotspot.guessed {
   background: #fffdf8;
@@ -132,13 +138,13 @@ body {
   animation: none;
   box-shadow:
     0 0 0 1px #163d33,
-    0 0 0 7px rgba(242, 182, 50, 0.55),
-    0 0 26px 10px rgba(242, 182, 50, 0.45);
+    0 0 0 4px rgba(242, 182, 50, 0.6),
+    0 0 14px 4px rgba(242, 182, 50, 0.45);
 }
 .hotspot.wrong {
   background: var(--color-signal);
   animation: none;
-  box-shadow: 0 0 0 6px rgba(196, 67, 43, 0.3);
+  box-shadow: 0 0 0 4px rgba(196, 67, 43, 0.3);
 }
 .hotspot.dim {
   opacity: 0.3;
@@ -153,7 +159,7 @@ body {
   70% {
     box-shadow:
       0 0 0 1px rgba(29, 27, 23, 0.55),
-      0 0 0 15px rgba(242, 182, 50, 0);
+      0 0 0 9px rgba(242, 182, 50, 0);
   }
   100% {
     box-shadow:
@@ -165,14 +171,14 @@ body {
 /* Moving flow light */
 .flowdot {
   position: absolute;
-  width: 20px;
-  height: 20px;
-  margin: -10px 0 0 -10px;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
   border-radius: 9999px;
   background: #fff8dc;
   box-shadow:
-    0 0 0 3px #f2b632,
-    0 0 26px 12px rgba(242, 182, 50, 0.8);
+    0 0 0 2.5px #f2b632,
+    0 0 16px 6px rgba(242, 182, 50, 0.75);
   transition:
     top 0.9s cubic-bezier(0.6, 0, 0.3, 1),
     left 0.9s cubic-bezier(0.6, 0, 0.3, 1);
