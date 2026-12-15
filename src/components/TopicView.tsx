@@ -114,7 +114,7 @@ function NotesBody({ notes, onNext }: { notes: Notes; onNext: () => void }) {
       )}
 
       {notes.trap && (
-        <section className="mt-10 border-l-[3px] border-signal bg-[#fffdf8] px-5 py-4">
+        <section className="mt-10 border-l-[3px] border-signal bg-card px-5 py-4">
           <p className="kicker !text-signal">Common trap</p>
           <p className="mt-1 text-ink/70 line-through decoration-signal/70">{notes.trap.wrong}</p>
           <p className="mt-1 font-semibold">{notes.trap.right}</p>
@@ -129,11 +129,11 @@ function NotesBody({ notes, onNext }: { notes: Notes; onNext: () => void }) {
 
 export function NextStep({ label, note, onClick }: { label: string; note?: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="group mt-12 flex w-full items-center gap-4 rounded-2xl bg-forest px-5 py-4 text-left text-paper transition hover:bg-[#0f2e26]">
+    <button onClick={onClick} className="group mt-12 flex w-full items-center gap-4 rounded-2xl bg-forest px-5 py-4 text-left text-on-forest transition hover:brightness-110">
       <span className="flex-1">
         <span className="block text-xs font-semibold tracking-wide text-lamp">NEXT STEP</span>
         <span className="block text-lg font-semibold">{label}</span>
-        {note && <span className="block text-sm text-paper/70">{note}</span>}
+        {note && <span className="block text-sm text-on-forest/70">{note}</span>}
       </span>
       <span className="text-2xl transition group-hover:translate-x-1">→</span>
     </button>

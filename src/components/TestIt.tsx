@@ -146,7 +146,7 @@ export default function TestIt({
                   onPointerUp={onChipUp}
                   onPointerCancel={() => { dragStart.current = null; setDrag(null); }}
                   className={`fly-in touch-none border border-ink px-2.5 py-1 text-sm font-bold ${
-                    picked === id ? "bg-forest text-paper border-forest" : "bg-lamp"
+                    picked === id ? "bg-forest text-on-forest border-forest" : "bg-lamp"
                   } ${drag?.id === id ? "opacity-30" : ""}`}
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
@@ -235,7 +235,7 @@ function Slot({
   onTap: () => void;
 }) {
   const color =
-    state === "right" ? "bg-[#d4e8c8]" : state === "wrong" ? "bg-signal text-white" : chip ? "bg-lime/80" : "bg-[#fffdf8]";
+    state === "right" ? "bg-good" : state === "wrong" ? "bg-signal text-white" : chip ? "bg-lime/80" : "bg-card";
   const border = chip ? "border-solid" : "border-dashed";
   const common = `absolute flex items-center justify-center border border-ink ${border} ${color} px-1 text-center text-[10px] font-bold leading-none md:text-xs ${
     shake ? "shake" : ""

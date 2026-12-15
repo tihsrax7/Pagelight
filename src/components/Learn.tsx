@@ -85,7 +85,7 @@ export default function Learn({
         </Stage>
         {/* The flow caption sits under the picture, never on top of it. */}
         {playing && flowPart && (
-          <div className="fly-in mx-auto mt-3 max-w-xl rounded-xl border border-line bg-white px-4 py-3" aria-live="polite">
+          <div className="fly-in mx-auto mt-3 max-w-xl rounded-xl border border-line bg-card px-4 py-3" aria-live="polite">
             <p className="kicker !text-signal">
               Step {Math.min(flowStep + 1, flow.length)} of {flow.length} · {flowPart.name}
             </p>
@@ -102,7 +102,7 @@ export default function Learn({
                 <PlayIcon /> {flowDone ? "Replay flow" : "Play the flow"}
               </button>
             ) : (
-              <button className="btn flex-1 bg-white" onClick={() => setFlowStep(-1)}>
+              <button className="btn flex-1 bg-card" onClick={() => setFlowStep(-1)}>
                 Stop flow
               </button>
             )}
@@ -157,8 +157,8 @@ export default function Learn({
               <button
                 key={p.id}
                 onClick={() => pick(p)}
-                className={`border px-2 py-0.5 text-sm ${p.labelSource === "guessed" ? "border-dashed" : ""} ${
-                  selected === p.id ? "border-forest bg-forest text-paper" : seen.has(p.id) ? "border-ink bg-lime/60" : "border-ink/40"
+                className={`rounded-full border px-2.5 py-0.5 text-sm ${p.labelSource === "guessed" ? "border-dashed" : ""} ${
+                  selected === p.id ? "border-forest bg-forest text-on-forest" : seen.has(p.id) ? "border-ink bg-lime/60" : "border-ink/40"
                 }`}
               >
                 {p.name}

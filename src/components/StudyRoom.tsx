@@ -178,7 +178,7 @@ export default function StudyRoom() {
             }}
           />
           {busy && <p className="kicker mt-3 animate-pulse !text-forest">{busy}</p>}
-          {notice && <p className="mt-3 border-l-[3px] border-signal bg-[#fffdf8] px-3 py-2 text-sm">{notice}</p>}
+          {notice && <p className="mt-3 border-l-[3px] border-signal bg-card px-3 py-2 text-sm">{notice}</p>}
 
           {sources.length === 0 && !busy ? (
             <div className="mt-4 border border-dashed border-ink/30 px-4 py-6 text-sm text-ink/60">
@@ -199,7 +199,7 @@ export default function StudyRoom() {
                     </button>
                   </div>
                   {open === s.id && (
-                    <p className="mb-3 max-h-40 overflow-y-auto whitespace-pre-line bg-[#fffdf8] px-3 py-2 text-xs leading-relaxed text-ink/65">
+                    <p className="mb-3 max-h-40 overflow-y-auto whitespace-pre-line bg-card px-3 py-2 text-xs leading-relaxed text-ink/65">
                       {s.pages.find((p) => p.text.length > 20)?.text.slice(0, 900) || "No text found."}
                     </p>
                   )}
@@ -214,7 +214,7 @@ export default function StudyRoom() {
 
         {/* Tutor */}
         <section className="sheet flex min-h-[520px] flex-col lg:h-[calc(100dvh-14rem)] lg:min-h-[560px]">
-          <div className="flex items-center justify-between bg-forest px-5 py-3 text-paper">
+          <div className="flex items-center justify-between bg-forest px-5 py-3 text-on-forest">
             <p className="serif text-2xl leading-none">Ask your material</p>
             <p className="kicker !text-lamp">Answers only from your sources</p>
           </div>
@@ -303,7 +303,7 @@ function Answer({ m }: { m: Msg }) {
               <button
                 key={`${i}-${n}`}
                 onClick={() => setShow(show === n ? null : n)}
-                className={`mx-0.5 inline-block -translate-y-0.5 px-1 font-mono text-[11px] leading-4 ${show === n ? "bg-forest text-paper" : "bg-lamp/40 text-ink hover:bg-lamp"}`}
+                className={`mx-0.5 inline-block -translate-y-0.5 px-1 font-mono text-[11px] leading-4 ${show === n ? "bg-forest text-on-forest" : "bg-lamp/40 text-ink hover:bg-lamp"}`}
                 title={`${chunk(n)!.name}, page ${chunk(n)!.page}`}
               >
                 {n}
@@ -326,7 +326,7 @@ function Answer({ m }: { m: Msg }) {
         </div>
       )}
       {show !== null && chunk(show) && (
-        <blockquote className="fly-in mt-2 max-h-48 overflow-y-auto whitespace-pre-line bg-[#fffdf8] px-3 py-2 text-sm leading-relaxed text-ink/70">
+        <blockquote className="fly-in mt-2 max-h-48 overflow-y-auto whitespace-pre-line bg-card px-3 py-2 text-sm leading-relaxed text-ink/70">
           <span className="kicker block !text-forest">
             {chunk(show)!.name} · page {chunk(show)!.page}
           </span>

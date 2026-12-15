@@ -77,9 +77,9 @@ export default function DoubtDesk({
     </div>
   );
   const floating =
-    "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-white shadow-[0_-20px_50px_-20px_rgba(29,27,23,0.45)] md:inset-x-auto md:bottom-6 md:right-6 md:h-[560px] md:w-[400px] md:rounded-2xl";
+    "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-card shadow-[0_-20px_50px_-20px_rgba(29,27,23,0.45)] md:inset-x-auto md:bottom-6 md:right-6 md:h-[560px] md:w-[400px] md:rounded-2xl";
   const dockedWide =
-    "xl:static xl:z-auto xl:flex xl:flex-col xl:h-full xl:overflow-hidden xl:border xl:border-line xl:bg-white xl:max-h-none xl:w-auto xl:rounded-[18px] xl:shadow-none";
+    "xl:static xl:z-auto xl:flex xl:flex-col xl:h-full xl:overflow-hidden xl:border xl:border-line xl:bg-card xl:max-h-none xl:w-auto xl:rounded-[18px] xl:shadow-none";
 
   if (!open && !docked) return fab;
 
@@ -87,14 +87,14 @@ export default function DoubtDesk({
     <>
     {!open && fab}
     <div className={docked ? `${open ? floating : "hidden"} ${dockedWide}` : floating}>
-      <div className="flex items-center justify-between border-b border-line bg-forest px-4 py-3 text-paper">
+      <div className="flex items-center justify-between border-b border-line bg-forest px-4 py-3 text-on-forest">
         <div>
           <p className="serif text-2xl leading-none">Doubt Desk</p>
-          <p className="mt-1 text-xs text-paper/70">Ask any study question. Answers in simple words.</p>
+          <p className="mt-1 text-xs text-on-forest/70">Ask any study question. Answers in simple words.</p>
         </div>
         <button
           onClick={() => onOpenChange(false)}
-          className={`px-2 text-2xl leading-none text-paper/80 hover:text-paper ${docked ? "xl:hidden" : ""}`}
+          className={`px-2 text-2xl leading-none text-on-forest/80 hover:text-on-forest ${docked ? "xl:hidden" : ""}`}
           aria-label="Close"
         >
           ×

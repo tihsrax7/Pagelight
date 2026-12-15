@@ -121,8 +121,8 @@ export default function TestView({
       {test && finished && (
         <section className="fly-in mt-8">
           <div className="sheet overflow-hidden">
-            <div className="flex items-center justify-between bg-forest px-5 py-3 text-paper">
-              <p className="kicker !text-paper/70">Your score</p>
+            <div className="flex items-center justify-between bg-forest px-5 py-3 text-on-forest">
+              <p className="kicker !text-on-forest/70">Your score</p>
               <p className="kicker !text-lamp capitalize">{level}</p>
             </div>
             <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 p-6">
@@ -217,10 +217,10 @@ function Question({
               onClick={() => onPick(i)}
               className={`flex items-baseline gap-3 border px-4 py-3 text-left text-[16px] transition ${
                 answered && right
-                  ? "border-forest bg-[#e3f0da]"
+                  ? "border-forest bg-good"
                   : chosen
                     ? "shake border-signal bg-signal/10"
-                    : "border-ink/25 bg-[#fffdf8] hover:border-ink"
+                    : "border-ink/25 bg-card hover:border-ink"
               }`}
             >
               <span className="font-mono text-sm text-ink/45">{"ABCD"[i]}</span>
@@ -230,7 +230,7 @@ function Question({
         })}
       </div>
       {answered && (
-        <div className="fly-in mt-5 border-l-[3px] border-lamp bg-[#fffdf8] px-4 py-3">
+        <div className="fly-in mt-5 border-l-[3px] border-lamp bg-card px-4 py-3">
           <p className={`kicker ${picked === q.answer ? "!text-forest" : "!text-signal"}`}>{picked === q.answer ? "Correct" : "Not quite"}</p>
           <p className="mt-1 text-ink/80">{q.why}</p>
         </div>

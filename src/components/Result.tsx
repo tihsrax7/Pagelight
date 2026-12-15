@@ -29,8 +29,8 @@ export default function Result({
   return (
     <div className="mx-auto max-w-2xl">
       <div className="fly-in sheet">
-        <div className="flex items-center justify-between border-b border-forest bg-forest px-5 py-3 text-paper">
-          <p className="kicker !text-paper/70">Pagelight · result</p>
+        <div className="flex items-center justify-between border-b border-forest bg-forest px-5 py-3 text-on-forest">
+          <p className="kicker !text-on-forest/70">Pagelight · result</p>
           <p className="kicker !text-lamp">{loaded.diagram.subject}</p>
         </div>
         <div className="p-5 md:p-7">

@@ -110,7 +110,7 @@ export default function CatchTheLie({
               <span
                 key={i}
                 className={`h-3 w-6 border border-ink ${
-                  i < results.length ? (results[i].pickedRight && results[i].provedRight ? "bg-[#7fb069]" : "bg-signal") : "bg-white"
+                  i < results.length ? (results[i].pickedRight && results[i].provedRight ? "bg-[#7fb069]" : "bg-signal") : "bg-card"
                 }`}
               />
             ))}
@@ -128,7 +128,7 @@ export default function CatchTheLie({
               <div
                 key={`${idx}-${t}`}
                 className={`fly-in sheet p-4 ${picked === t ? "" : ""} ${
-                  revealLie ? "bg-signal/10" : revealTrue ? "bg-[#e3f0da]" : ""
+                  revealLie ? "bg-signal/10" : revealTrue ? "bg-good" : ""
                 }`}
                 style={{ borderLeft: `10px solid ${tutor.color}` }}
               >
@@ -140,7 +140,7 @@ export default function CatchTheLie({
                     {tutor.name}
                   </p>
                   {revealLie && <span className="border border-ink bg-signal px-2 py-0.5 font-mono text-[11px] uppercase text-white">Lying</span>}
-                  {revealTrue && <span className="border border-forest bg-forest px-2 py-0.5 font-mono text-[11px] uppercase text-paper">Right</span>}
+                  {revealTrue && <span className="border border-forest bg-forest px-2 py-0.5 font-mono text-[11px] uppercase text-on-forest">Right</span>}
                   {phase !== "reveal" && picked === t && <span className="font-mono text-[11px] uppercase">Your pick</span>}
                 </div>
                 <p className={`mt-2 text-[17px] leading-snug ${revealLie ? "line-through decoration-signal decoration-2" : ""}`}>“{says(t)}”</p>

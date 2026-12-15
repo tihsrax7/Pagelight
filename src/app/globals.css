@@ -1,23 +1,62 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #f6f5f1;
-  --color-line: #e5e2da;
-  --color-paper-2: #ebe4d3;
-  --color-ink: #1d1b17;
+  --color-paper: var(--c-paper);
+  --color-paper-2: var(--c-soft);
+  --color-card: var(--c-card);
+  --color-soft: var(--c-soft);
+  --color-good: var(--c-good);
+  --color-line: var(--c-line);
+  --color-ink: var(--c-ink);
+  --color-on-forest: var(--c-on-forest);
   /* lamp light: the glow on the page */
-  --color-lime: #f2b632;
-  --color-lamp: #f2b632;
-  --color-forest: #163d33;
-  --color-signal: #c4432b;
+  --color-lime: var(--c-lamp);
+  --color-lamp: var(--c-lamp);
+  --color-forest: var(--c-forest);
+  --color-signal: var(--c-signal);
   --color-sky: #1f6f66;
   --font-display: var(--font-serif);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
 
+/* Light mode */
+:root {
+  --c-paper: #f3f6f2;
+  --c-card: #ffffff;
+  --c-soft: #e8f3ec;
+  --c-good: #d9f2e2;
+  --c-line: #dfe6e1;
+  --c-ink: #13201a;
+  --c-forest: #0c6b4e;
+  --c-on-forest: #ffffff;
+  --c-lamp: #ffb703;
+  --c-signal: #e0503a;
+  --c-hero-a: #0b4d3a;
+  --c-hero-b: #0f7a58;
+  color-scheme: light;
+}
+
+/* Dark mode */
+[data-theme="dark"] {
+  --c-paper: #0b1310;
+  --c-card: #131f1a;
+  --c-soft: #183027;
+  --c-good: #1d4a35;
+  --c-line: #253a31;
+  --c-ink: #e7f0eb;
+  --c-forest: #3dd598;
+  --c-on-forest: #062016;
+  --c-lamp: #ffc233;
+  --c-signal: #ff7461;
+  --c-hero-a: #0f2a21;
+  --c-hero-b: #11402f;
+  color-scheme: dark;
+}
+
 html,
 body {
+  transition: background 0.25s;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
@@ -26,7 +65,7 @@ body {
 @layer components {
 /* A white panel, like a page on the desk */
 .panel {
-  background: #ffffff;
+  background: var(--c-card);
   border: 1px solid var(--color-line);
   border-radius: 18px;
 }
@@ -37,7 +76,8 @@ body {
   align-items: center;
   gap: 0.4rem;
   border: 1px solid var(--color-line);
-  background: #fff;
+  background: var(--c-card);
+  color: var(--color-ink);
   border-radius: 9999px;
   padding: 0.38rem 0.85rem;
   font-size: 0.9rem;
@@ -45,31 +85,31 @@ body {
 }
 .chip:hover {
   border-color: var(--color-forest);
-  background: #f1f6f3;
+  background: var(--c-soft);
 }
 .chip[aria-pressed="true"],
 .chip[aria-selected="true"] {
   background: var(--color-forest);
   border-color: var(--color-forest);
-  color: #fdf8ea;
+  color: var(--c-on-forest);
 }
 
 .serif {
-  font-family: var(--font-serif), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
 .kicker {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: rgba(29, 27, 23, 0.55);
+  color: color-mix(in srgb, var(--c-ink) 58%, transparent);
 }
 
 /* A sheet of paper lying on the desk */
 .sheet {
-  background: #ffffff;
+  background: var(--c-card);
   border: 1px solid var(--color-line);
   border-radius: 14px;
   overflow: hidden;
@@ -104,29 +144,29 @@ body {
 .btn-primary {
   background: var(--color-forest);
   border-color: var(--color-forest);
-  color: #fdf8ea;
+  color: var(--c-on-forest);
 }
 .btn-primary:hover:not(:disabled) {
-  background: #0f2e26;
+  filter: brightness(1.08);
+  box-shadow: 0 8px 22px -10px var(--c-forest);
 }
 .btn-lamp {
   background: var(--color-lamp);
   border-color: var(--color-lamp);
-  color: var(--color-ink);
+  color: #13201a;
 }
 .btn-ghost {
-  background: transparent;
   color: var(--color-ink);
   border-color: var(--color-line);
-  background: #fff;
+  background: var(--c-card);
 }
 .btn-ghost:hover:not(:disabled) {
   border-color: var(--color-forest);
-  background: #f1f6f3;
+  background: var(--c-soft);
 }
 .btn-dark {
   background: var(--color-ink);
-  color: #fdf8ea;
+  color: var(--c-on-forest);
 }
 
 }

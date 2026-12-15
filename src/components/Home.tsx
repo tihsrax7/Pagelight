@@ -39,59 +39,73 @@ export default function Home({
   const stepAction = [focusTopic, focusTopic, onSnap, onSnap, focusTopic, onAsk];
 
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-28 pt-8 md:px-6 md:pt-12">
+    <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:px-6 md:pt-8">
       {/* Start */}
-      <section className="grid items-center gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div>
-          <h1 className="serif text-[2.7rem] leading-[1] md:text-[4rem]">What do you want to study today?</h1>
-          <p className="mt-3 max-w-xl text-lg text-ink/70">
-            Pagelight is a free study helper. Type a topic and it guides you: simple notes, a diagram that lights up, tests, and a tutor for your doubts.
-          </p>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/hero.jpg"
-          alt="A desk lamp lighting up an open book full of diagrams"
-          width={1152}
-          height={864}
-          className="mx-auto w-full max-w-[280px] md:max-w-[420px]"
-        />
-      </section>
-
-      <form
-        className="panel mt-6 flex flex-col gap-2 p-2 sm:flex-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (topic.trim().length >= 2) onTopic(topic.trim());
+      <section
+        className="relative overflow-hidden rounded-[28px] px-5 py-8 text-white md:px-10 md:py-12"
+        style={{
+          background:
+            "radial-gradient(circle at 78% 18%, rgba(255,183,3,0.35), transparent 42%), linear-gradient(135deg, var(--c-hero-a), var(--c-hero-b))",
         }}
       >
-        <input
-          ref={inputRef}
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          maxLength={120}
-          aria-label="Type a topic"
-          placeholder="Type a topic, e.g. How does the kidney filter blood?"
-          className="min-w-0 flex-1 rounded-xl px-4 py-3 text-[17px] outline-none placeholder:text-ink/40"
-        />
-        <button className="btn btn-primary" disabled={topic.trim().length < 2}>
-          Teach me →
-        </button>
-      </form>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="text-sm text-ink/50">Popular:</span>
-        {POPULAR.map((t) => (
-          <button key={t} className="chip" onClick={() => onTopic(t)}>
-            {t}
-          </button>
-        ))}
-      </div>
+        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div>
+            <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">Free · No sign-up · Classes 6 to 12</span>
+            <h1 className="serif mt-4 text-[2.6rem] leading-[1.02] md:text-[3.7rem]">
+              What do you want to <span className="text-[#ffb703]">study</span> today?
+            </h1>
+            <p className="mt-3 max-w-xl text-lg text-white/80">
+              Type a topic. Pagelight gives you simple notes, a diagram that lights up, tests, and a tutor for your doubts.
+            </p>
+            <form
+              className="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)] sm:flex-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (topic.trim().length >= 2) onTopic(topic.trim());
+              }}
+            >
+              <input
+                ref={inputRef}
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                maxLength={120}
+                aria-label="Type a topic"
+                placeholder="e.g. How does the kidney filter blood?"
+                className="min-w-0 flex-1 rounded-xl bg-white px-4 py-3 text-[17px] text-[#13201a] outline-none placeholder:text-[#13201a]/40"
+              />
+              <button className="btn btn-lamp" disabled={topic.trim().length < 2}>
+                Teach me →
+              </button>
+            </form>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-sm text-white/70">Popular:</span>
+              {POPULAR.map((t) => (
+                <button
+                  key={t}
+                  className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-sm text-white transition hover:bg-white/25"
+                  onClick={() => onTopic(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/hero.jpg"
+            alt="A desk lamp lighting up an open book full of diagrams"
+            width={1152}
+            height={864}
+            className="mx-auto w-full max-w-[300px] rotate-[2deg] rounded-3xl shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)] ring-4 ring-white/20 md:max-w-[420px]"
+          />
+        </div>
+      </section>
 
       {/* Three ways to start */}
       <section className="mt-10 grid gap-3 sm:grid-cols-3">
-        <Tile title="Learn a topic" text="Type it above, or open one from the Library below." cta="Pick a topic" onClick={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />
-        <Tile title="Study a diagram" text="Snap a diagram from your book. Every part lights up." cta="Snap a diagram" onClick={onSnap} />
-        <Tile title="Study Room" text="Add your own PDFs or notebook photos. The tutor answers only from them." cta="Open Study Room" onClick={onRoom} />
+        <Tile color="#0c9b6c" tag="Notes · Tests" title="Learn a topic" text="Type it above, or open one from the Library below." cta="Pick a topic" onClick={() => libRef.current?.scrollIntoView({ behavior: "smooth" })} />
+        <Tile color="#f59e0b" tag="Snap · Learn · Play" title="Study a diagram" text="Snap a diagram from your book. Every part lights up." cta="Snap a diagram" onClick={onSnap} />
+        <Tile color="#e0503a" tag="Your PDFs" title="Study Room" text="Add your own PDFs or notebook photos. The tutor answers only from them." cta="Open Study Room" onClick={onRoom} />
       </section>
 
       {/* How it works */}
@@ -101,8 +115,13 @@ export default function Home({
         <ol className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {PATH.map(([t, d], i) => (
             <li key={t}>
-              <button onClick={stepAction[i]} className="panel group flex h-full w-full items-start gap-3 p-4 text-left transition hover:border-forest">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lamp/30 font-bold text-forest">{i + 1}</span>
+              <button onClick={stepAction[i]} className="panel group flex h-full w-full items-start gap-3 p-4 text-left transition hover:-translate-y-0.5 hover:border-forest">
+                <span
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg font-extrabold text-white"
+                  style={{ background: ["#0c9b6c", "#0c9b6c", "#f59e0b", "#f59e0b", "#e0503a", "#6d5bd0"][i] }}
+                >
+                  {i + 1}
+                </span>
                 <span className="flex-1">
                   <span className="block font-semibold group-hover:text-forest">{t}</span>
                   <span className="block text-sm text-ink/60">{d}</span>
@@ -186,10 +205,17 @@ export default function Home({
   );
 }
 
-function Tile({ title, text, cta, onClick }: { title: string; text: string; cta: string; onClick: () => void }) {
+function Tile({ color, tag, title, text, cta, onClick }: { color: string; tag: string; title: string; text: string; cta: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="panel group flex flex-col p-5 text-left transition hover:border-forest">
-      <span className="serif text-2xl">{title}</span>
+    <button
+      onClick={onClick}
+      className="panel group relative flex flex-col overflow-hidden p-5 pt-6 text-left transition hover:-translate-y-1 hover:shadow-[0_18px_40px_-22px_rgba(0,0,0,0.45)]"
+    >
+      <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
+      <span className="self-start rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ background: `${color}22`, color }}>
+        {tag}
+      </span>
+      <span className="serif mt-3 text-2xl">{title}</span>
       <span className="mt-1 flex-1 text-sm text-ink/65">{text}</span>
       <span className="mt-4 font-semibold text-forest">
         {cta} <span className="inline-block transition group-hover:translate-x-1">→</span>
