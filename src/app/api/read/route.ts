@@ -48,6 +48,16 @@ const SCHEMA = {
   propertyOrdering: ["title", "subject", "isProcess", "parts"],
 };
 
+const UNLABELLED_PROMPT = `This is a school diagram (any subject) whose parts are not labelled, or whose labels cannot be read.
+Name the main parts a student should know that you can clearly see (between 3 and 10 parts). For each part:
+- name: the correct textbook name.
+- labelSource: "guessed".
+- point: [y, x] for a spot on that part, on a 0 to 1000 scale.
+- labelBox: null.
+- oneLine: what it is or does, in at most 16 simple words, for a 14 year old.
+Set isProcess, flowOrder and flowCaption the same way as for any diagram: only if the diagram shows an order of steps.
+Give a short title and the subject. If the image is not a diagram at all, return an empty parts list.`;
+
 const MAX_BYTES = 3_000_000;
 
 export async function POST(request: Request) {
@@ -64,11 +74,17 @@ export async function POST(request: Request) {
   if (!match) return Response.json({ error: "Please send a JPG, PNG or WebP photo." }, { status: 400 });
 
   try {
-    const { json: raw, notes } = await generateJson(
-      [{ inlineData: { mimeType: match[1], data: match[2] } }, { text: PROMPT }],
-      SCHEMA,
-    );
-    const diagram = cleanDiagram(raw);
+    const image = { inlineData: { mimeType: match[1], data: match[2] } };
+    const first = await generateJson([image, { text: PROMPT }], SCHEMA);
+    let diagram = cleanDiagram(first.json);
+    let notes = first.notes;
+    if (diagram.parts.length < 2) {
+      // No readable labels: ask again, this time for the parts the AI can see. They show as "AI guess".
+      const second = await generateJson([image, { text: UNLABELLED_PROMPT }], SCHEMA);
+      const guessed = cleanDiagram(second.json);
+      notes = [...notes, "second try for an unlabelled diagram", ...second.notes];
+      if (guessed.parts.length > diagram.parts.length) diagram = guessed;
+    }
     if (diagram.parts.length < 2) {
       return Response.json(
         { error: "I couldn't find a diagram with parts here. Try a clear, flat photo of a diagram, with the labels readable." },
