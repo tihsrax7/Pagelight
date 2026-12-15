@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
+import StudyPath from "./StudyPath";
 import { speak } from "@/lib/image";
 import type { Notes } from "@/lib/library";
 
@@ -11,12 +12,16 @@ export default function TopicView({
   topic,
   subject,
   onHome,
-  onSnap,
+  onPhoto,
+  onTest,
+  onAsk,
 }: {
   topic: string;
   subject?: string;
   onHome: () => void;
-  onSnap: () => void;
+  onPhoto: (f: File) => void;
+  onTest: (topic: string, subject?: string) => void;
+  onAsk: () => void;
 }) {
   const [notes, setNotes] = useState<Notes | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,6 +70,9 @@ export default function TopicView({
           ← Home
         </button>
       </header>
+      <div className="mt-6">
+        <StudyPath compact current={2} onStep={(n) => (n === 5 ? onTest(topic, subject) : n === 6 ? onAsk() : n <= 1 ? onHome() : undefined)} />
+      </div>
 
       {!notes && !error && (
         <div className="mt-16 text-center">
@@ -89,12 +97,13 @@ export default function TopicView({
         </div>
       )}
 
-      {notes && <NotesBody notes={notes} onSnap={onSnap} />}
+      {notes && <NotesBody notes={notes} onPhoto={onPhoto} onTest={() => onTest(topic, subject)} onAsk={onAsk} />}
     </main>
   );
 }
 
-function NotesBody({ notes, onSnap }: { notes: Notes; onSnap: () => void }) {
+function NotesBody({ notes, onPhoto, onTest, onAsk }: { notes: Notes; onPhoto: (f: File) => void; onTest: () => void; onAsk: () => void }) {
+  const fileRef = useRef<HTMLInputElement>(null);
   return (
     <article className="fly-in mt-10">
       <p className="kicker">{notes.subject} · short notes</p>
@@ -142,74 +151,45 @@ function NotesBody({ notes, onSnap }: { notes: Notes; onSnap: () => void }) {
         </section>
       )}
 
-      {notes.quiz.length > 0 && <Quiz quiz={notes.quiz} />}
-
-      <section className="mt-12 border-t border-ink/20 pt-6">
-        <p className="serif text-2xl">
-          {notes.diagramTip ? (
-            <>
-              Got <em>{notes.diagramTip}</em> in your book?
-            </>
-          ) : (
-            "Got a diagram for this in your book?"
-          )}
-        </p>
-        <p className="mt-1 text-ink/70">Snap it to learn every part, test yourself, and catch the lying tutor.</p>
-        <button className="btn btn-primary mt-4" onClick={onSnap}>
-          Snap a diagram
-        </button>
+      <section className="mt-14">
+        <p className="kicker">Done reading? Your next steps</p>
+        <ol className="mt-3 border-t border-ink/20">
+          <li className="grid gap-3 border-b border-ink/15 py-5 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
+            <span className="serif text-4xl leading-none text-lamp">3</span>
+            <span>
+              <span className="block text-lg font-semibold">Study the diagram</span>
+              <span className="block text-ink/65">
+                {notes.diagramTip ? <>Snap <em>{notes.diagramTip}</em> from your book.</> : "Snap the diagram for this topic from your book."} Then test it: labels off, and catch the lying tutor.
+              </span>
+            </span>
+            <button className="btn btn-primary" onClick={() => fileRef.current?.click()}>
+              Snap the diagram
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onPhoto(f); }} />
+          </li>
+          <li className="grid gap-3 border-b border-ink/15 py-5 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
+            <span className="serif text-4xl leading-none text-lamp">5</span>
+            <span>
+              <span className="block text-lg font-semibold">Test the topic</span>
+              <span className="block text-ink/65">8 questions with a score and an explanation for each.</span>
+            </span>
+            <button className="btn btn-lamp" onClick={onTest}>
+              Take the test
+            </button>
+          </li>
+          <li className="grid gap-3 border-b border-ink/15 py-5 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
+            <span className="serif text-4xl leading-none text-lamp">6</span>
+            <span>
+              <span className="block text-lg font-semibold">Clear your doubts</span>
+              <span className="block text-ink/65">Anything still unclear? Ask the Doubt Desk.</span>
+            </span>
+            <button className="btn btn-ghost" onClick={onAsk}>
+              Ask a doubt
+            </button>
+          </li>
+        </ol>
       </section>
       <p className="mt-8 text-xs text-ink/50">Notes written by AI (Google Gemini). Check anything important with your textbook.</p>
     </article>
-  );
-}
-
-function Quiz({ quiz }: { quiz: Notes["quiz"] }) {
-  const [picked, setPicked] = useState<(number | null)[]>(quiz.map(() => null));
-  const done = picked.every((p) => p !== null);
-  const score = picked.filter((p, i) => p === quiz[i].answer).length;
-  return (
-    <section className="mt-12">
-      <div className="flex items-baseline justify-between">
-        <p className="kicker">Quick check</p>
-        {done && (
-          <p className="font-mono text-sm">
-            {score}/{quiz.length} right
-          </p>
-        )}
-      </div>
-      <div className="mt-3 space-y-6">
-        {quiz.map((q, qi) => (
-          <div key={qi}>
-            <p className="font-semibold">
-              {qi + 1}. {q.question}
-            </p>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {q.options.map((o, oi) => {
-                const chosen = picked[qi] === oi;
-                const answered = picked[qi] !== null;
-                const right = oi === q.answer;
-                return (
-                  <button
-                    key={oi}
-                    disabled={answered}
-                    onClick={() => setPicked((p) => p.map((v, i) => (i === qi ? oi : v)))}
-                    className={`border px-3 py-2 text-left text-[15px] transition ${
-                      answered && right
-                        ? "border-forest bg-[#e3f0da]"
-                        : chosen
-                          ? "border-signal bg-signal/10"
-                          : "border-ink/25 bg-[#fffdf8] hover:border-ink"
-                    }`}
-                  >
-                    {o}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
   );
 }

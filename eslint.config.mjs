@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Copied from pdfjs-dist (third-party build file).
+    "public/pdf.worker.min.mjs",
   ]),
 ]);
 

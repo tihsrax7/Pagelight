@@ -10,7 +10,11 @@ export default function Result({
   lie,
   onPlayAgain,
   onHome,
+  nextTopic,
+  onTest,
 }: {
+  nextTopic: string;
+  onTest: () => void;
   loaded: LoadedDiagram;
   explored: number;
   testScore: number | null;
@@ -64,8 +68,17 @@ export default function Result({
         </div>
       </div>
 
+      <button onClick={onTest} className="group mt-6 flex w-full items-center gap-4 border-l-[3px] border-lamp bg-[#fffdf8] px-4 py-4 text-left">
+        <span className="serif text-4xl leading-none text-lamp">5</span>
+        <span className="flex-1">
+          <span className="kicker !text-forest">Next step</span>
+          <span className="block text-lg font-semibold">Take the topic test on {nextTopic}</span>
+        </span>
+        <span className="transition group-hover:translate-x-1">→</span>
+      </button>
+
       <div className="mt-6 flex flex-wrap gap-3">
-        <button className="btn btn-lamp" onClick={onPlayAgain}>
+        <button className="btn btn-ghost" onClick={onPlayAgain}>
           Play Catch the Lie again
         </button>
         <button className="btn btn-ghost" onClick={onHome}>

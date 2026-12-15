@@ -10,9 +10,14 @@ Built for Ryze Hacks 2026, theme: AI in Education.
 2. **Test it.** The labels fly off the page into a tray. Drag each one back to its blank. You get a score and see which ones you mixed up.
 3. **Catch the Lie** (boss level). Two AI tutors explain your diagram. One is lying, using a mistake real students make. Pick who is right and prove it by tapping the part. Code, not AI, picks which tutor lies and checks your proof against the parts on the page. At the end you see which kinds of tricks fooled you.
 
+It all sits on one study path: **pick a topic → study the topic → study the diagram → test the diagram → test the topic → clear your doubts.**
+
 Also:
 
-- **Type a topic.** No diagram? Type any school topic and get AI short notes, key words, a common trap students fall for, and a 3-question quick check.
+- **Type a topic.** Type any school topic and get AI short notes, key words and a common trap students fall for, then your next steps.
+- **Test yourself.** A fresh 8-question test on any topic (easy, mixed or hard). Each answer is explained, mistakes are reviewed, and recent scores are kept on your device.
+- **Study Room.** Add your own PDFs or photos of your notebook. The tutor answers only from them and shows the page each answer came from. PDF text is read in the browser (pdf.js); only the few matching pages are sent to Gemini for each answer. Photos are turned into text by Gemini.
+- **Doubt Desk.** An AI tutor chat on every page that knows what you are studying.
 - **Library.** Pick a subject, then a lesson, and get short notes to revise. Only the lesson names are stored; the notes are written by AI in its own words and saved on your device.
 
 **Trust rule:** a label printed on your page shows solid. Anything the AI guessed shows dotted and says "AI guess, check your book".
@@ -47,3 +52,4 @@ Get a free key at Google AI Studio. The key lives only in `.env.local` or in Ver
 
 - **Gemini** powers the app: it reads the diagram photo.
 - **Claude** (Anthropic) helped us plan the idea and write the code.
+- PDF reading uses [pdf.js](https://github.com/mozilla/pdf.js) by Mozilla (Apache 2.0). `public/pdf.worker.min.mjs` is copied from the pdfjs-dist package.

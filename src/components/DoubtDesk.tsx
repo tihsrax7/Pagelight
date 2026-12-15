@@ -7,13 +7,27 @@ type Msg = { role: "student" | "tutor"; text: string };
 const STARTERS = ["Why is the left ventricle wall thicker?", "What is the difference between series and parallel?", "Explain osmosis simply"];
 
 /** A floating "Ask a doubt" chat, available on every page. */
-export default function DoubtDesk({ context, open, onOpenChange }: { context?: string; open: boolean; onOpenChange: (o: boolean) => void }) {
+export default function DoubtDesk({
+  context,
+  open,
+  onOpenChange,
+  seed,
+}: {
+  context?: string;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  seed?: { text: string; id: number };
+}) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [followUps, setFollowUps] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  // A question handed over from another page (for example a test mistake) waits in the box.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setInput(seed?.text ?? ""), [seed]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });

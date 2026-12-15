@@ -6,6 +6,7 @@ import Learn from "./Learn";
 import TestIt from "./TestIt";
 import CatchTheLie, { type LieResult } from "./CatchTheLie";
 import Result from "./Result";
+import StudyPath from "./StudyPath";
 import type { LieRound, LoadedDiagram } from "@/lib/types";
 
 type Tab = "learn" | "test" | "lie";
@@ -16,7 +17,19 @@ type LieState =
   | { status: "ready"; rounds: LieRound[]; game: number }
   | { status: "done"; rounds: LieRound[]; results: LieResult[]; game: number };
 
-export default function DiagramView({ loaded, onHome }: { loaded: LoadedDiagram; onHome: () => void }) {
+export default function DiagramView({
+  loaded,
+  topic,
+  onHome,
+  onTest,
+  onAsk,
+}: {
+  loaded: LoadedDiagram;
+  topic?: string;
+  onHome: () => void;
+  onTest: (topic: string) => void;
+  onAsk: () => void;
+}) {
   const [tab, setTab] = useState<Tab>("learn");
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [testScore, setTestScore] = useState<number | null>(null);
@@ -65,7 +78,15 @@ export default function DiagramView({ loaded, onHome }: { loaded: LoadedDiagram;
         </button>
       </header>
 
-      <div className="mt-6">
+      <div className="mt-5">
+        <StudyPath
+          compact
+          current={tab === "learn" ? 3 : 4}
+          onStep={(n) => (n === 3 ? openTab("learn") : n === 4 ? openTab("test") : n === 5 ? onTest(topic ?? diagram.title) : n === 6 ? onAsk() : onHome())}
+        />
+      </div>
+
+      <div className="mt-5">
         <p className="kicker text-ink/60">
           {diagram.subject} · {diagram.parts.length} parts{guessed ? ` · ${guessed} AI guess${guessed > 1 ? "es" : ""}` : ""}
         </p>
@@ -151,6 +172,8 @@ export default function DiagramView({ loaded, onHome }: { loaded: LoadedDiagram;
                 lie={lie.results}
                 onPlayAgain={playAgain}
                 onHome={onHome}
+                nextTopic={topic ?? diagram.title}
+                onTest={() => onTest(topic ?? diagram.title)}
               />
             )}
           </>
