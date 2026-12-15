@@ -1,24 +1,24 @@
 import { cleanDiagram } from "@/lib/clean";
-import { GeminiError, generateJson, lastNotes } from "@/lib/gemini";
+import { GeminiError, generateJson } from "@/lib/gemini";
 
 export const maxDuration = 120;
 
-const PROMPT = `You are reading a photo of a school textbook diagram (for example NCERT or CBSE, classes 6 to 12).
+const PROMPT = `You are reading a photo or image of a school diagram (biology, physics, chemistry, geography, a flowchart, or any other subject, classes 6 to 12).
 
-Find the parts that have a printed label on the page. If there are more than 16 labels, keep the 16 most important ones for a student. For each part give:
-- name: the label text exactly as printed. Fix only obvious spelling errors from the photo.
+Find the parts that have a printed label. If there are more than 16 labels, keep the 16 most important ones for a student. For each part give:
+- name: the label text as printed. Fix only obvious spelling errors from the photo. If the labels are numbers or letters explained in a key or legend, use the name from the key.
 - labelSource: "printed".
-- point: [y, x] for a spot ON THE STRUCTURE the label names (follow the leader line from the label to where it touches the structure; do not point at the label text). Use a 0 to 1000 scale for both y and x.
-- labelBox: [ymin, xmin, ymax, xmax] tightly around the printed label text, on a 0 to 1000 scale.
+- point: [y, x] for a spot ON THE THING the label names. Follow the leader line or arrow from the label to where it ends on the drawing, and use that spot. Never point at the label text itself. Use a 0 to 1000 scale for both y and x.
+- labelBox: [ymin, xmin, ymax, xmax] around the printed label text (the name only, not long description text below it), on a 0 to 1000 scale. Include the whole word.
 - oneLine: what this part is or does, in at most 16 simple words, correct for the textbook, for a 14 year old.
 
-If a very important part is clearly drawn but has no label, you may add up to 2 of them with labelSource "guessed" and labelBox null.
+If the diagram has fewer than 3 printed labels, name the main parts you can clearly see yourself (up to 10) with labelSource "guessed" and labelBox null. Otherwise you may add at most 2 clearly important unlabelled parts as "guessed".
 
-If the diagram shows a process with an order (blood flow, current in a circuit, the water cycle, digestion, light through the eye, and so on), set isProcess true and give each part in the path a flowOrder (1, 2, 3...) and a short flowCaption (at most 12 words) that says what happens at that step. Parts not in the path get flowOrder null and flowCaption null. If there is no order, set isProcess false and every flowOrder null.
+If the diagram shows a process with an order (blood flow, current in a circuit, a cycle, digestion, light rays, the steps of a flowchart, and so on), set isProcess true and give each part in the path a flowOrder (1, 2, 3...) and a short flowCaption (at most 12 words) that says what happens at that step. Parts not in the path get flowOrder null and flowCaption null. If there is no order, set isProcess false and every flowOrder null.
 
 Also give a short title for the diagram and the subject (Biology, Physics, Chemistry, Geography, or another).
 
-If the photo is not a labelled diagram, return an empty parts list.`;
+If the image is not a diagram at all (for example a selfie or a page of plain text), return an empty parts list.`;
 
 const SCHEMA = {
   type: "OBJECT",
@@ -64,18 +64,18 @@ export async function POST(request: Request) {
   if (!match) return Response.json({ error: "Please send a JPG, PNG or WebP photo." }, { status: 400 });
 
   try {
-    const raw = await generateJson(
+    const { json: raw, notes } = await generateJson(
       [{ inlineData: { mimeType: match[1], data: match[2] } }, { text: PROMPT }],
       SCHEMA,
     );
     const diagram = cleanDiagram(raw);
     if (diagram.parts.length < 2) {
       return Response.json(
-        { error: "I couldn't find labelled parts here. Try a clear, flat photo of a labelled diagram." },
+        { error: "I couldn't find a diagram with parts here. Try a clear, flat photo of a diagram, with the labels readable." },
         { status: 422 },
       );
     }
-    return Response.json({ diagram, notes: lastNotes });
+    return Response.json({ diagram, notes });
   } catch (e) {
     if (e instanceof GeminiError) return Response.json({ error: e.message, detail: e.detail }, { status: e.status });
     console.error(e);

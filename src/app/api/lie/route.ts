@@ -63,7 +63,8 @@ export async function POST(request: Request) {
   if (parts.length < 3) return Response.json({ error: "This diagram has too few parts for Catch the Lie." }, { status: 422 });
 
   try {
-    const raw = (await generateJson([{ text: prompt(title, parts) }], SCHEMA)) as { rounds?: unknown[] };
+    const { json } = await generateJson([{ text: prompt(title, parts) }], SCHEMA);
+    const raw = json as { rounds?: unknown[] };
     const byName = new Map(parts.map((p) => [p.name.trim().toLowerCase(), p.id]));
     const used = new Set<string>();
     const rounds: LieRound[] = [];

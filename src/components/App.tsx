@@ -23,7 +23,7 @@ export default function App() {
     setLastFile(file);
     let shrunk: { dataUrl: string; aspect: number };
     try {
-      shrunk = await shrinkImage(file);
+      shrunk = await shrinkImage(file, 1600);
     } catch (e) {
       alertError(e instanceof Error ? e.message : "Could not open that image.");
       return;

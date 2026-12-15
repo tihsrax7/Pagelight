@@ -244,10 +244,10 @@ function Slot({
   if (part.labelBox) {
     // Pad the blank a little so no printed letters peek out around it.
     const [y1, x1, y2, x2] = [
-      Math.max(0, part.labelBox[0] - 8),
-      Math.max(0, part.labelBox[1] - 8),
-      Math.min(1000, part.labelBox[2] + 8),
-      Math.min(1000, part.labelBox[3] + 8),
+      Math.max(0, part.labelBox[0] - 12),
+      Math.max(0, part.labelBox[1] - 14),
+      Math.min(1000, part.labelBox[2] + 12),
+      Math.min(1000, part.labelBox[3] + 14),
     ];
     return (
       <>
