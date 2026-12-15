@@ -4,6 +4,7 @@ import { useState } from "react";
 import Home from "./Home";
 import Scan from "./Scan";
 import DiagramView from "./DiagramView";
+import TopicView from "./TopicView";
 import { shrinkImage } from "@/lib/image";
 import { SAMPLES } from "@/lib/samples";
 import type { LoadedDiagram } from "@/lib/types";
@@ -11,7 +12,8 @@ import type { LoadedDiagram } from "@/lib/types";
 type Screen =
   | { name: "home" }
   | { name: "scan"; imageSrc: string; aspect: number; error?: string }
-  | { name: "diagram"; loaded: LoadedDiagram };
+  | { name: "diagram"; loaded: LoadedDiagram }
+  | { name: "topic"; topic: string; subject?: string };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -56,9 +58,18 @@ export default function App() {
     setScreen({ name: "diagram", loaded: { diagram: s.diagram, imageSrc: s.src, aspect: s.aspect, sampleId: s.id, lie: s.lie } });
   }
 
-  const goHome = () => setScreen({ name: "home" });
+  const goHome = () => {
+    setScreen({ name: "home" });
+    window.scrollTo({ top: 0 });
+  };
+  const openTopic = (topic: string, subject?: string) => {
+    setScreen({ name: "topic", topic, subject });
+    window.scrollTo({ top: 0 });
+  };
 
-  if (screen.name === "home") return <Home onPhoto={readPhoto} onSample={openSample} />;
+  if (screen.name === "home") return <Home onPhoto={readPhoto} onSample={openSample} onTopic={openTopic} />;
+  if (screen.name === "topic")
+    return <TopicView key={screen.topic} topic={screen.topic} subject={screen.subject} onHome={goHome} onSnap={goHome} />;
   if (screen.name === "scan")
     return (
       <Scan

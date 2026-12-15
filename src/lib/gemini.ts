@@ -88,6 +88,7 @@ export async function generateJson(
   parts: Part[],
   schema: object,
   maxOutputTokens = 8192,
+  opts: { fastOnly?: boolean } = {},
 ): Promise<{ json: unknown; notes: string[] }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new GeminiError("The AI key is not set up yet. Try one of the sample diagrams.", 503);
@@ -100,6 +101,19 @@ export async function generateJson(
     if (a.ok) return { json: a.json, notes };
     a.error.detail = notes;
     throw a.error;
+  }
+
+  if (opts.fastOnly) {
+    // Text-only jobs: Flash-Lite is good enough and saves the Flash daily limit for photos.
+    for (const model of [FAST, FAST, BEST]) {
+      const a = await run(model, 40000);
+      if (a.ok) return { json: a.json, notes };
+      if (model === BEST) {
+        a.error.detail = notes;
+        throw a.error;
+      }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
   }
 
   const skipBest = Date.now() < bestBlockedUntil;
