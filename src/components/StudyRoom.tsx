@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Logo from "./Logo";
 import { shrinkImage } from "@/lib/image";
 import { MAX_SOURCES, loadSources, pickChunks, readPdf, saveSources, type Chunk, type Page, type Source } from "@/lib/room";
 
@@ -16,7 +15,7 @@ const ACTIONS: [string, string, boolean][] = [
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
-export default function StudyRoom({ onHome }: { onHome: () => void }) {
+export default function StudyRoom() {
   const [sources, setSources] = useState<Source[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -129,15 +128,8 @@ export default function StudyRoom({ onHome }: { onHome: () => void }) {
   const pageCount = sources.reduce((n, s) => n + s.pages.length, 0);
 
   return (
-    <main className="mx-auto max-w-7xl px-5 pb-10 pt-6 md:px-8">
-      <header className="flex items-center justify-between gap-3">
-        <Logo onClick={onHome} />
-        <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={onHome}>
-          ← Home
-        </button>
-      </header>
-
-      <div className="mt-8 border-b border-ink/20 pb-5">
+    <main className="mx-auto max-w-7xl px-4 pb-10 pt-6 md:px-6">
+      <div className="pb-2">
         <p className="kicker">Study Room · your books, your tutor</p>
         <h1 className="serif mt-1 text-[2.6rem] leading-[1] md:text-6xl">Study from your own material.</h1>
         <p className="mt-3 max-w-2xl text-ink/70">

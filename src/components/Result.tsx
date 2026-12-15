@@ -2,6 +2,7 @@
 
 import type { LieResult } from "./CatchTheLie";
 import type { LoadedDiagram } from "@/lib/types";
+import { NextStep } from "./TopicView";
 
 export default function Result({
   loaded,
@@ -10,10 +11,8 @@ export default function Result({
   lie,
   onPlayAgain,
   onHome,
-  nextTopic,
   onTest,
 }: {
-  nextTopic: string;
   onTest: () => void;
   loaded: LoadedDiagram;
   explored: number;
@@ -68,14 +67,7 @@ export default function Result({
         </div>
       </div>
 
-      <button onClick={onTest} className="group mt-6 flex w-full items-center gap-4 border-l-[3px] border-lamp bg-[#fffdf8] px-4 py-4 text-left">
-        <span className="serif text-4xl leading-none text-lamp">5</span>
-        <span className="flex-1">
-          <span className="kicker !text-forest">Next step</span>
-          <span className="block text-lg font-semibold">Take the topic test on {nextTopic}</span>
-        </span>
-        <span className="transition group-hover:translate-x-1">→</span>
-      </button>
+      <NextStep label="Test the topic" note="8 questions with a score and an explanation for each." onClick={onTest} />
 
       <div className="mt-6 flex flex-wrap gap-3">
         <button className="btn btn-ghost" onClick={onPlayAgain}>

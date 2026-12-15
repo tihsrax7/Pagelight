@@ -82,17 +82,16 @@ export default function Learn({
             );
           })}
           {playing && flowPart && <div className="flowdot" style={at(flowPart.point)} />}
-          {playing && flowPart && (
-            <div className="absolute inset-x-2 bottom-2 sheet/95 px-3 py-2 md:inset-x-4 md:bottom-4">
-              <p className="kicker text-signal">
-                Step {Math.min(flowStep + 1, flow.length)} of {flow.length} · {flowPart.name}
-              </p>
-              <p className="text-sm font-bold leading-snug md:text-base">
-                {flowDone ? "Full loop done!" : flowPart.flowCaption || flowPart.oneLine}
-              </p>
-            </div>
-          )}
         </Stage>
+        {/* The flow caption sits under the picture, never on top of it. */}
+        {playing && flowPart && (
+          <div className="fly-in mx-auto mt-3 max-w-xl rounded-xl border border-line bg-white px-4 py-3" aria-live="polite">
+            <p className="kicker !text-signal">
+              Step {Math.min(flowStep + 1, flow.length)} of {flow.length} · {flowPart.name}
+            </p>
+            <p className="mt-0.5 font-semibold leading-snug">{flowDone ? "Full loop done!" : flowPart.flowCaption || flowPart.oneLine}</p>
+          </div>
+        )}
       </div>
 
       <aside className="flex flex-col gap-4">

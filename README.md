@@ -18,7 +18,7 @@ Also:
 - **Test yourself.** A fresh 8-question test on any topic (easy, mixed or hard). Each answer is explained, mistakes are reviewed, and recent scores are kept on your device.
 - **Study Room.** Add your own PDFs or photos of your notebook. The tutor answers only from them and shows the page each answer came from. PDF text is read in the browser (pdf.js); only the few matching pages are sent to Gemini for each answer. Photos are turned into text by Gemini.
 - **Doubt Desk.** An AI tutor chat on every page that knows what you are studying.
-- **Library.** Pick a subject, then a lesson, and get short notes to revise. Only the lesson names are stored; the notes are written by AI in its own words and saved on your device.
+- **Library.** Pick a stream (PCM, PCB, PCMB, Commerce, Arts or Class 10), then a subject, then a lesson, and get short notes to revise. Only the lesson names are stored; the notes are written by AI in its own words and saved on your device.
 
 **Trust rule:** a label printed on your page shows solid. Anything the AI guessed shows dotted and says "AI guess, check your book".
 

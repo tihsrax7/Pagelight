@@ -12,11 +12,14 @@ export default function DoubtDesk({
   open,
   onOpenChange,
   seed,
+  docked,
 }: {
   context?: string;
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  seed?: { text: string; id: number };
+  seed?: { text: string; id: number; send?: boolean };
+  /** Docked: a fixed side panel on wide screens, a pop-up sheet on smaller ones. */
+  docked?: boolean;
 }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [followUps, setFollowUps] = useState<string[]>([]);
@@ -26,8 +29,12 @@ export default function DoubtDesk({
   const listRef = useRef<HTMLDivElement>(null);
 
   // A question handed over from another page (for example a test mistake) waits in the box.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => setInput(seed?.text ?? ""), [seed]);
+  useEffect(() => {
+    if (!seed) return;
+    if (seed.send) ask(seed.text);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    else setInput(seed.text);
+  }, [seed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -59,25 +66,37 @@ export default function DoubtDesk({
     }
   }
 
-  if (!open) {
-    return (
-      <button
-        onClick={() => onOpenChange(true)}
-        className="btn btn-primary fixed bottom-4 right-4 z-40 shadow-[0_12px_30px_-10px_rgba(22,61,51,0.7)] md:bottom-6 md:right-6"
-      >
-        <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-lamp" /> Ask a doubt
-      </button>
-    );
-  }
+  const fab = (
+    <div className={docked ? "xl:hidden" : ""}>
+    <button
+      onClick={() => onOpenChange(true)}
+      className={`btn btn-primary fixed bottom-4 right-4 z-40 shadow-[0_12px_30px_-10px_rgba(22,61,51,0.7)] md:bottom-6 md:right-6`}
+    >
+      <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-lamp" /> Ask a doubt
+    </button>
+    </div>
+  );
+  const floating =
+    "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-white shadow-[0_-20px_50px_-20px_rgba(29,27,23,0.45)] md:inset-x-auto md:bottom-6 md:right-6 md:h-[560px] md:w-[400px] md:rounded-2xl";
+  const dockedWide =
+    "xl:static xl:z-auto xl:flex xl:flex-col xl:h-full xl:overflow-hidden xl:border xl:border-line xl:bg-white xl:max-h-none xl:w-auto xl:rounded-[18px] xl:shadow-none";
+
+  if (!open && !docked) return fab;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col border-t border-ink/20 bg-[#fffdf8] shadow-[0_-20px_50px_-20px_rgba(29,27,23,0.45)] md:inset-x-auto md:bottom-6 md:right-6 md:h-[560px] md:w-[400px] md:border">
-      <div className="flex items-center justify-between border-b border-ink/15 bg-forest px-4 py-3 text-paper">
+    <>
+    {!open && fab}
+    <div className={docked ? `${open ? floating : "hidden"} ${dockedWide}` : floating}>
+      <div className="flex items-center justify-between border-b border-line bg-forest px-4 py-3 text-paper">
         <div>
           <p className="serif text-2xl leading-none">Doubt Desk</p>
           <p className="mt-1 text-xs text-paper/70">Ask any study question. Answers in simple words.</p>
         </div>
-        <button onClick={() => onOpenChange(false)} className="px-2 text-2xl leading-none text-paper/80 hover:text-paper" aria-label="Close">
+        <button
+          onClick={() => onOpenChange(false)}
+          className={`px-2 text-2xl leading-none text-paper/80 hover:text-paper ${docked ? "xl:hidden" : ""}`}
+          aria-label="Close"
+        >
           ×
         </button>
       </div>
@@ -95,8 +114,8 @@ export default function DoubtDesk({
               ) : null}
             </p>
             <div className="mt-3 flex flex-col items-start gap-2">
-              {STARTERS.map((s) => (
-                <button key={s} onClick={() => ask(s)} className="border border-ink/20 px-2.5 py-1.5 text-left text-sm hover:border-ink">
+              {(context ? [`Explain ${context} simply`, `What matters most in ${context} for exams?`, `Give me a tricky question on ${context}`] : STARTERS).map((s) => (
+                <button key={s} onClick={() => ask(s)} className="chip text-left">
                   {s}
                 </button>
               ))}
@@ -105,7 +124,7 @@ export default function DoubtDesk({
         )}
         {messages.map((m, i) =>
           m.role === "student" ? (
-            <p key={i} className="ml-8 bg-forest/10 px-3 py-2 text-[15px]">
+            <p key={i} className="ml-8 rounded-2xl bg-forest/10 px-3 py-2 text-[15px]">
               {m.text}
             </p>
           ) : (
@@ -119,7 +138,7 @@ export default function DoubtDesk({
         {followUps.length > 0 && !busy && (
           <div className="flex flex-wrap gap-2 pt-1">
             {followUps.map((f) => (
-              <button key={f} onClick={() => ask(f)} className="border border-ink/20 px-2.5 py-1 text-left text-sm text-ink/80 hover:border-ink">
+              <button key={f} onClick={() => ask(f)} className="chip text-left">
                 {f}
               </button>
             ))}
@@ -139,7 +158,7 @@ export default function DoubtDesk({
           onChange={(e) => setInput(e.target.value)}
           maxLength={500}
           placeholder="Type your doubt…"
-          className="min-w-0 flex-1 border border-ink/25 bg-paper/50 px-3 py-2.5 text-[16px] outline-none focus:border-forest"
+          className="min-w-0 flex-1 rounded-full border border-line bg-paper/50 px-4 py-2.5 text-[16px] outline-none focus:border-forest"
         />
         <button className="btn btn-lamp px-4" disabled={busy || !input.trim()}>
           Ask
@@ -147,5 +166,6 @@ export default function DoubtDesk({
       </form>
       <p className="px-3 pb-2 text-[11px] text-ink/45">Answers by AI (Google Gemini). Check important facts in your textbook.</p>
     </div>
+    </>
   );
 }

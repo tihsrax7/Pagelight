@@ -94,15 +94,10 @@ export default function CatchTheLie({
               />
             );
           })}
-          {phase === "reveal" && proofPart && (
-            <span
-              className="pointer-events-none absolute -translate-x-1/2 translate-y-3 whitespace-nowrap sheet px-2 py-0.5 text-xs font-bold"
-              style={at(proofPart.point)}
-            >
-              ✓ {proofPart.name}
-            </span>
-          )}
         </Stage>
+        {phase === "reveal" && proofPart && (
+          <p className="mt-3 text-center text-sm font-semibold text-forest">✓ The proof is the part: {proofPart.name}</p>
+        )}
       </div>
 
       <aside className="order-1 flex flex-col gap-4 lg:order-2">

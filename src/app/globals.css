@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #f3efe4;
+  --color-paper: #f6f5f1;
+  --color-line: #e5e2da;
   --color-paper-2: #ebe4d3;
   --color-ink: #1d1b17;
   /* lamp light: the glow on the page */
@@ -22,9 +23,35 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-body {
-  background-image: radial-gradient(rgba(29, 27, 23, 0.14) 1px, transparent 1px);
-  background-size: 18px 18px;
+@layer components {
+/* A white panel, like a page on the desk */
+.panel {
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+}
+
+/* A soft chip that is always a real button */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  border-radius: 9999px;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.9rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.chip:hover {
+  border-color: var(--color-forest);
+  background: #f1f6f3;
+}
+.chip[aria-pressed="true"],
+.chip[aria-selected="true"] {
+  background: var(--color-forest);
+  border-color: var(--color-forest);
+  color: #fdf8ea;
 }
 
 .serif {
@@ -34,20 +61,18 @@ body {
 }
 
 .kicker {
-  font-family: var(--font-mono), monospace;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(29, 27, 23, 0.6);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(29, 27, 23, 0.55);
 }
 
 /* A sheet of paper lying on the desk */
 .sheet {
-  background: #fffdf8;
-  border: 1px solid rgba(29, 27, 23, 0.14);
-  box-shadow:
-    0 1px 0 rgba(29, 27, 23, 0.04),
-    0 18px 40px -22px rgba(29, 27, 23, 0.35);
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  overflow: hidden;
 }
 
 .btn {
@@ -55,10 +80,10 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  padding: 0.78rem 1.25rem;
+  padding: 0.7rem 1.2rem;
   font-weight: 600;
-  font-size: 0.98rem;
-  border-radius: 3px;
+  font-size: 0.95rem;
+  border-radius: 9999px;
   border: 1px solid var(--color-ink);
   transition:
     transform 0.12s,
@@ -86,21 +111,24 @@ body {
 }
 .btn-lamp {
   background: var(--color-lamp);
-  border-color: var(--color-ink);
+  border-color: var(--color-lamp);
   color: var(--color-ink);
 }
 .btn-ghost {
   background: transparent;
   color: var(--color-ink);
-  border-color: rgba(29, 27, 23, 0.35);
+  border-color: var(--color-line);
+  background: #fff;
 }
 .btn-ghost:hover:not(:disabled) {
-  border-color: var(--color-ink);
-  background: rgba(255, 255, 255, 0.5);
+  border-color: var(--color-forest);
+  background: #f1f6f3;
 }
 .btn-dark {
   background: var(--color-ink);
   color: #fdf8ea;
+}
+
 }
 
 .marker {

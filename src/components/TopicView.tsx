@@ -1,28 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Logo from "./Logo";
-import StudyPath from "./StudyPath";
+import { useEffect, useState } from "react";
 import { speak } from "@/lib/image";
 import type { Notes } from "@/lib/library";
 
 const cacheKey = (topic: string) => `pagelight:notes:${topic.trim().toLowerCase()}`;
 
-export default function TopicView({
-  topic,
-  subject,
-  onHome,
-  onPhoto,
-  onTest,
-  onAsk,
-}: {
-  topic: string;
-  subject?: string;
-  onHome: () => void;
-  onPhoto: (f: File) => void;
-  onTest: (topic: string, subject?: string) => void;
-  onAsk: () => void;
-}) {
+export default function TopicView({ topic, subject, onNext }: { topic: string; subject?: string; onNext: () => void }) {
   const [notes, setNotes] = useState<Notes | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
@@ -63,19 +47,9 @@ export default function TopicView({
   }, [topic, subject, tries]);
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-20 pt-6 md:px-8">
-      <header className="flex items-center justify-between gap-3">
-        <Logo onClick={onHome} />
-        <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={onHome}>
-          ← Home
-        </button>
-      </header>
-      <div className="mt-6">
-        <StudyPath compact current={2} onStep={(n) => (n === 5 ? onTest(topic, subject) : n === 6 ? onAsk() : n <= 1 ? onHome() : undefined)} />
-      </div>
-
+    <div>
       {!notes && !error && (
-        <div className="mt-16 text-center">
+        <div className="py-16 text-center">
           <p className="kicker">Writing your notes</p>
           <p className="serif mt-3 text-4xl">{topic}</p>
           <div className="mx-auto mt-6 h-1 w-48 animate-pulse bg-lamp" />
@@ -83,32 +57,28 @@ export default function TopicView({
       )}
 
       {error && (
-        <div className="sheet mx-auto mt-12 max-w-md p-6">
+        <div className="mx-auto my-10 max-w-md">
           <p className="kicker !text-signal">Couldn&apos;t make notes</p>
           <p className="mt-2 text-lg font-bold">{error}</p>
           <div className="mt-4 flex gap-3">
             <button className="btn btn-lamp" onClick={() => setTries((t) => t + 1)}>
               Try again
             </button>
-            <button className="btn btn-ghost" onClick={onHome}>
-              Back
-            </button>
           </div>
         </div>
       )}
 
-      {notes && <NotesBody notes={notes} onPhoto={onPhoto} onTest={() => onTest(topic, subject)} onAsk={onAsk} />}
-    </main>
+      {notes && <NotesBody notes={notes} onNext={onNext} />}
+    </div>
   );
 }
 
-function NotesBody({ notes, onPhoto, onTest, onAsk }: { notes: Notes; onPhoto: (f: File) => void; onTest: () => void; onAsk: () => void }) {
-  const fileRef = useRef<HTMLInputElement>(null);
+function NotesBody({ notes, onNext }: { notes: Notes; onNext: () => void }) {
   return (
-    <article className="fly-in mt-10">
+    <article className="fly-in">
       <p className="kicker">{notes.subject} · short notes</p>
       <div className="mt-2 flex items-start justify-between gap-4">
-        <h1 className="serif text-[2.6rem] leading-[1.02] md:text-6xl">{notes.title}</h1>
+        <h1 className="serif text-[2.4rem] leading-[1.05] md:text-5xl">{notes.title}</h1>
         <button
           className="btn btn-ghost mt-2 shrink-0 px-3 py-2"
           aria-label="Read the notes aloud"
@@ -151,45 +121,21 @@ function NotesBody({ notes, onPhoto, onTest, onAsk }: { notes: Notes; onPhoto: (
         </section>
       )}
 
-      <section className="mt-14">
-        <p className="kicker">Done reading? Your next steps</p>
-        <ol className="mt-3 border-t border-ink/20">
-          <li className="grid gap-3 border-b border-ink/15 py-5 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
-            <span className="serif text-4xl leading-none text-lamp">3</span>
-            <span>
-              <span className="block text-lg font-semibold">Study the diagram</span>
-              <span className="block text-ink/65">
-                {notes.diagramTip ? <>Snap <em>{notes.diagramTip}</em> from your book.</> : "Snap the diagram for this topic from your book."} Then test it: labels off, and catch the lying tutor.
-              </span>
-            </span>
-            <button className="btn btn-primary" onClick={() => fileRef.current?.click()}>
-              Snap the diagram
-            </button>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onPhoto(f); }} />
-          </li>
-          <li className="grid gap-3 border-b border-ink/15 py-5 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
-            <span className="serif text-4xl leading-none text-lamp">5</span>
-            <span>
-              <span className="block text-lg font-semibold">Test the topic</span>
-              <span className="block text-ink/65">8 questions with a score and an explanation for each.</span>
-            </span>
-            <button className="btn btn-lamp" onClick={onTest}>
-              Take the test
-            </button>
-          </li>
-          <li className="grid gap-3 border-b border-ink/15 py-5 sm:grid-cols-[3rem_1fr_auto] sm:items-center">
-            <span className="serif text-4xl leading-none text-lamp">6</span>
-            <span>
-              <span className="block text-lg font-semibold">Clear your doubts</span>
-              <span className="block text-ink/65">Anything still unclear? Ask the Doubt Desk.</span>
-            </span>
-            <button className="btn btn-ghost" onClick={onAsk}>
-              Ask a doubt
-            </button>
-          </li>
-        </ol>
-      </section>
+      <NextStep label="Study the diagram" note={notes.diagramTip ? `Snap ${notes.diagramTip} from your book.` : "Snap the diagram for this topic from your book."} onClick={onNext} />
       <p className="mt-8 text-xs text-ink/50">Notes written by AI (Google Gemini). Check anything important with your textbook.</p>
     </article>
+  );
+}
+
+export function NextStep({ label, note, onClick }: { label: string; note?: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="group mt-12 flex w-full items-center gap-4 rounded-2xl bg-forest px-5 py-4 text-left text-paper transition hover:bg-[#0f2e26]">
+      <span className="flex-1">
+        <span className="block text-xs font-semibold tracking-wide text-lamp">NEXT STEP</span>
+        <span className="block text-lg font-semibold">{label}</span>
+        {note && <span className="block text-sm text-paper/70">{note}</span>}
+      </span>
+      <span className="text-2xl transition group-hover:translate-x-1">→</span>
+    </button>
   );
 }

@@ -1,15 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Logo from "./Logo";
+import { useEffect, useRef, useState } from "react";
 import Learn from "./Learn";
 import TestIt from "./TestIt";
 import CatchTheLie, { type LieResult } from "./CatchTheLie";
 import Result from "./Result";
-import StudyPath from "./StudyPath";
 import type { LieRound, LoadedDiagram } from "@/lib/types";
 
-type Tab = "learn" | "test" | "lie";
+export type Tab = "learn" | "test" | "lie";
 type LieState =
   | { status: "idle" }
   | { status: "loading" }
@@ -19,18 +17,17 @@ type LieState =
 
 export default function DiagramView({
   loaded,
-  topic,
-  onHome,
-  onTest,
-  onAsk,
+  tab,
+  onTab,
+  onNewDiagram,
+  onNext,
 }: {
   loaded: LoadedDiagram;
-  topic?: string;
-  onHome: () => void;
-  onTest: (topic: string) => void;
-  onAsk: () => void;
+  tab: Tab;
+  onTab: (t: Tab) => void;
+  onNewDiagram: () => void;
+  onNext: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("learn");
   const [seen, setSeen] = useState<Set<string>>(new Set());
   const [testScore, setTestScore] = useState<number | null>(null);
   const [lie, setLie] = useState<LieState>(loaded.lie ? { status: "ready", rounds: loaded.lie, game: 0 } : { status: "idle" });
@@ -58,10 +55,16 @@ export default function DiagramView({
   }
 
   function openTab(t: Tab) {
-    setTab(t);
-    if (t === "lie" && (lie.status === "idle" || lie.status === "error")) loadRounds();
+    onTab(t);
+    if (t === "lie" && lie.status === "error") loadRounds();
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  // Opening level 3 from the step list loads its rounds too.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (tab === "lie" && lie.status === "idle") loadRounds();
+  });
 
   function playAgain() {
     // Samples reuse their rounds with new liars. Your own diagrams get fresh rounds.
@@ -70,30 +73,20 @@ export default function DiagramView({
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16 pt-5 md:px-6">
-      <header className="flex items-center justify-between gap-3">
-        <Logo onClick={onHome} />
-        <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={onHome}>
-          New diagram
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="kicker">
+            {diagram.subject} · {diagram.parts.length} parts{guessed ? ` · ${guessed} AI guess${guessed > 1 ? "es" : ""}` : ""}
+          </p>
+          <h1 className="serif mt-1 text-3xl leading-tight md:text-4xl">{diagram.title}</h1>
+        </div>
+        <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={onNewDiagram}>
+          Use another diagram
         </button>
-      </header>
-
-      <div className="mt-5">
-        <StudyPath
-          compact
-          current={tab === "learn" ? 3 : 4}
-          onStep={(n) => (n === 3 ? openTab("learn") : n === 4 ? openTab("test") : n === 5 ? onTest(topic ?? diagram.title) : n === 6 ? onAsk() : onHome())}
-        />
       </div>
 
-      <div className="mt-5">
-        <p className="kicker text-ink/60">
-          {diagram.subject} · {diagram.parts.length} parts{guessed ? ` · ${guessed} AI guess${guessed > 1 ? "es" : ""}` : ""}
-        </p>
-        <h1 className="serif mt-1 text-3xl leading-tight md:text-[2.6rem]">{diagram.title}</h1>
-      </div>
-
-      <nav className="mt-5 flex border-b border-ink/20" role="tablist">
+      <nav className="mt-5 flex border-b border-line" role="tablist">
         {(
           [
             ["learn", "Learn it", "1"],
@@ -171,14 +164,13 @@ export default function DiagramView({
                 testScore={testScore}
                 lie={lie.results}
                 onPlayAgain={playAgain}
-                onHome={onHome}
-                nextTopic={topic ?? diagram.title}
-                onTest={() => onTest(topic ?? diagram.title)}
+                onHome={onNewDiagram}
+                onTest={onNext}
               />
             )}
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Logo from "./Logo";
 import Stage from "./Stage";
 
 const STEPS = ["Reading the printed labels…", "Following the leader lines…", "Finding every part…", "Working out the flow…"];
@@ -11,13 +10,13 @@ export default function Scan({
   aspect,
   error,
   onRetry,
-  onHome,
+  onCancel,
 }: {
   imageSrc: string;
   aspect: number;
   error?: string;
   onRetry?: () => void;
-  onHome: () => void;
+  onCancel: () => void;
 }) {
   const [step, setStep] = useState(0);
   useEffect(() => {
@@ -27,9 +26,8 @@ export default function Scan({
   }, [error]);
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-16 pt-5">
-      <Logo onClick={onHome} />
-      <div className="mt-8">
+    <div className="mx-auto max-w-2xl">
+      <div>
         {imageSrc ? (
           <Stage src={imageSrc} aspect={aspect}>
             {!error && <div className="scanline" />}
@@ -38,7 +36,7 @@ export default function Scan({
         ) : null}
       </div>
       {error ? (
-        <div className="mx-auto mt-8 max-w-md sheet p-5">
+        <div className="mx-auto mt-8 max-w-md">
           <p className="kicker text-signal">Couldn&apos;t read it</p>
           <p className="mt-2 text-lg font-bold leading-snug">{error}</p>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -47,16 +45,16 @@ export default function Scan({
                 Try again
               </button>
             )}
-            <button className="btn btn-ghost" onClick={onHome}>
-              Back to start
+            <button className="btn btn-ghost" onClick={onCancel}>
+              Choose another photo
             </button>
           </div>
         </div>
       ) : (
-        <p className="mt-8 text-center font-mono text-sm uppercase tracking-widest" aria-live="polite">
+        <p className="mt-6 text-center font-semibold text-forest" aria-live="polite">
           {step < 14 ? STEPS[step % STEPS.length] : "Lots of labels here. Big diagrams can take up to a minute…"}
         </p>
       )}
-    </main>
+    </div>
   );
 }

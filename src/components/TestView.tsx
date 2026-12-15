@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Logo from "./Logo";
+import { NextStep } from "./TopicView";
 
 type Q = { question: string; options: string[]; answer: number; why: string; kind: string };
 type Level = "easy" | "mixed" | "hard";
@@ -9,12 +9,12 @@ type Level = "easy" | "mixed" | "hard";
 export default function TestView({
   topic,
   subject,
-  onHome,
+  onNext,
   onAsk,
 }: {
   topic: string;
   subject?: string;
-  onHome: () => void;
+  onNext: () => void;
   onAsk: (question: string) => void;
 }) {
   const [level, setLevel] = useState<Level>("mixed");
@@ -66,15 +66,8 @@ export default function TestView({
   }, [finished, test, score, total]);
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-24 pt-6 md:px-8">
-      <header className="flex items-center justify-between gap-3">
-        <Logo onClick={onHome} />
-        <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={onHome}>
-          ← Home
-        </button>
-      </header>
-
-      <div className="mt-10 flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/20 pb-4">
         <div>
           <p className="kicker">Topic test · 8 questions</p>
           <h1 className="serif mt-1 text-[2.4rem] leading-[1.02] md:text-5xl">{test?.title ?? topic}</h1>
@@ -108,9 +101,6 @@ export default function TestView({
           <div className="mt-4 flex gap-3">
             <button className="btn btn-lamp" onClick={() => setRound((r) => r + 1)}>
               Try again
-            </button>
-            <button className="btn btn-ghost" onClick={onHome}>
-              Back
             </button>
           </div>
         </div>
@@ -179,14 +169,12 @@ export default function TestView({
             <button className="btn btn-lamp" onClick={() => setRound((r) => r + 1)}>
               Take a new test
             </button>
-            <button className="btn btn-ghost" onClick={onHome}>
-              Back to my desk
-            </button>
           </div>
+          <NextStep label="Clear your doubts" note="Ask the Doubt Desk about anything still unclear." onClick={onNext} />
         </section>
       )}
       <p className="mt-10 text-xs text-ink/50">Questions written by AI (Google Gemini). If an answer looks wrong, check your textbook.</p>
-    </main>
+    </div>
   );
 }
 

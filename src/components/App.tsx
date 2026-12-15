@@ -1,39 +1,79 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Home from "./Home";
-import Scan from "./Scan";
-import DiagramView from "./DiagramView";
-import TopicView from "./TopicView";
-import TestView from "./TestView";
+import TopBar from "./TopBar";
+import Workspace, { type StudyState } from "./Workspace";
 import StudyRoom from "./StudyRoom";
 import DoubtDesk from "./DoubtDesk";
+import { PATH } from "./StudyPath";
 import { addRecent } from "@/lib/recent";
 import { shrinkImage } from "@/lib/image";
 import { SAMPLES } from "@/lib/samples";
-import type { LoadedDiagram } from "@/lib/types";
 
-type Screen =
-  | { name: "home" }
-  | { name: "scan"; imageSrc: string; aspect: number; error?: string }
-  | { name: "diagram"; loaded: LoadedDiagram }
-  | { name: "topic"; topic: string; subject?: string }
-  | { name: "test"; topic: string; subject?: string }
-  | { name: "room" };
+type Screen = { name: "home" } | StudyState | { name: "room" };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>({ name: "home" });
+  // A simple history, so the Back button and the browser's back both work.
+  const [nav, setNav] = useState<{ stack: Screen[]; i: number }>({ stack: [{ name: "home" }], i: 0 });
   const [lastFile, setLastFile] = useState<File | null>(null);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [seed, setSeed] = useState<{ text: string; id: number }>();
-  // The topic the student is working through, so the diagram can lead on to its test.
-  const [pathTopic, setPathTopic] = useState<{ topic: string; subject?: string }>();
-  const ask = (text?: string) => {
-    if (text) setSeed({ text, id: Date.now() });
-    setChatOpen(true);
+  const [homeChat, setHomeChat] = useState(false);
+  const screen = nav.stack[nav.i];
+
+  useEffect(() => {
+    history.replaceState({ i: 0 }, "");
+    const onPop = (e: PopStateEvent) => {
+      const i = typeof e.state?.i === "number" ? e.state.i : 0;
+      setNav((n) => ({ ...n, i: Math.min(i, n.stack.length - 1) }));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  function push(s: Screen) {
+    setNav((n) => {
+      const i = n.i + 1;
+      history.pushState({ i }, "");
+      return { stack: [...n.stack.slice(0, i), s], i };
+    });
+    window.scrollTo({ top: 0 });
+  }
+  /** Change the current page in place (used while a photo is being read). */
+  function patchStudy(patch: Partial<StudyState>) {
+    setNav((n) => {
+      const cur = n.stack[n.i];
+      if (cur.name !== "study") return n;
+      const stack = [...n.stack];
+      stack[n.i] = { ...cur, ...patch };
+      return { ...n, stack };
+    });
+  }
+  function goStudy(patch: Partial<StudyState>) {
+    const cur = screen.name === "study" ? screen : ({ name: "study", step: 2, level: "learn" } as StudyState);
+    push({ ...cur, ...patch });
+  }
+
+  const goHome = () => push({ name: "home" });
+  const goRoom = () => push({ name: "room" });
+  const back = () => (nav.i > 0 ? history.back() : goHome());
+
+  const openTopic = (topic: string, subject?: string) => {
+    addRecent({ kind: "topic", title: topic, subject });
+    push({ name: "study", topic, subject, step: 2, level: "learn" });
   };
+  const snap = () => push({ name: "study", step: 3, level: "learn", topic: screen.name === "study" ? screen.topic : undefined });
+
+  async function openSample(id: string) {
+    const s = SAMPLES.find((x) => x.id === id);
+    if (!s) return;
+    addRecent({ kind: "sample", title: s.label, sampleId: s.id });
+    if (screen.name !== "study") push({ name: "study", step: 3, level: "learn" });
+    patchStudy({ scan: { imageSrc: s.src, aspect: s.aspect }, step: 3, level: "learn" });
+    await wait(1200);
+    patchStudy({ scan: undefined, loaded: { diagram: s.diagram, imageSrc: s.src, aspect: s.aspect, sampleId: s.id, lie: s.lie } });
+  }
 
   async function readPhoto(file: File) {
     setLastFile(file);
@@ -41,10 +81,10 @@ export default function App() {
     try {
       shrunk = await shrinkImage(file, 1600);
     } catch (e) {
-      alertError(e instanceof Error ? e.message : "Could not open that image.");
+      patchStudy({ scan: { imageSrc: "", aspect: 1, error: e instanceof Error ? e.message : "Could not open that image." } });
       return;
     }
-    setScreen({ name: "scan", imageSrc: shrunk.dataUrl, aspect: shrunk.aspect });
+    patchStudy({ scan: { imageSrc: shrunk.dataUrl, aspect: shrunk.aspect }, loaded: undefined, level: "learn" });
     try {
       const res = await fetch("/api/read", {
         method: "POST",
@@ -53,106 +93,40 @@ export default function App() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.diagram) throw new Error(data.error || "Something went wrong. Please try again.");
-      setScreen({ name: "diagram", loaded: { diagram: data.diagram, imageSrc: shrunk.dataUrl, aspect: shrunk.aspect } });
+      patchStudy({ scan: undefined, loaded: { diagram: data.diagram, imageSrc: shrunk.dataUrl, aspect: shrunk.aspect } });
     } catch (e) {
       const message = e instanceof Error && e.message !== "Failed to fetch" ? e.message : "No internet connection. Please try again.";
-      setScreen({ name: "scan", imageSrc: shrunk.dataUrl, aspect: shrunk.aspect, error: message });
+      patchStudy({ scan: { imageSrc: shrunk.dataUrl, aspect: shrunk.aspect, error: message } });
     }
   }
 
-  function alertError(message: string) {
-    setScreen({ name: "scan", imageSrc: "", aspect: 1, error: message });
+  let crumbs: { label: string; onClick?: () => void }[] = [];
+  if (screen.name === "room") crumbs = [{ label: "Study Room" }];
+  if (screen.name === "study") {
+    const t = screen.topic ?? screen.loaded?.diagram.title ?? "New diagram";
+    crumbs = [{ label: t, onClick: screen.step !== 2 && screen.topic ? () => goStudy({ step: 2 }) : undefined }, { label: PATH[screen.step - 1][0] }];
   }
-
-  async function openSample(id: string) {
-    const s = SAMPLES.find((x) => x.id === id);
-    if (!s) return;
-    addRecent({ kind: "sample", title: s.label, sampleId: s.id });
-    setScreen({ name: "scan", imageSrc: s.src, aspect: s.aspect });
-    await wait(1400);
-    setScreen({ name: "diagram", loaded: { diagram: s.diagram, imageSrc: s.src, aspect: s.aspect, sampleId: s.id, lie: s.lie } });
-  }
-
-  const goHome = () => {
-    setScreen({ name: "home" });
-    window.scrollTo({ top: 0 });
-  };
-  const openTopic = (topic: string, subject?: string) => {
-    setScreen({ name: "topic", topic, subject });
-    setPathTopic({ topic, subject });
-    addRecent({ kind: "topic", title: topic, subject });
-    window.scrollTo({ top: 0 });
-  };
-
-  const openTest = (topic: string, subject?: string) => {
-    setScreen({ name: "test", topic, subject: subject ?? (pathTopic?.topic === topic ? pathTopic.subject : undefined) });
-    window.scrollTo({ top: 0 });
-  };
-  const openRoom = () => {
-    setScreen({ name: "room" });
-    window.scrollTo({ top: 0 });
-  };
-
-  const context =
-    screen.name === "diagram"
-      ? screen.loaded.diagram.title
-      : screen.name === "topic" || screen.name === "test"
-        ? screen.topic
-        : undefined;
-
-  let page: React.ReactNode;
-  if (screen.name === "home")
-    page = (
-      <Home
-        onPhoto={readPhoto}
-        onSample={openSample}
-        onTopic={openTopic}
-        onTest={openTest}
-        onRoom={openRoom}
-        onAsk={() => ask()}
-      />
-    );
-  else if (screen.name === "topic")
-    page = (
-      <TopicView
-        key={screen.topic}
-        topic={screen.topic}
-        subject={screen.subject}
-        onHome={goHome}
-        onPhoto={readPhoto}
-        onTest={openTest}
-        onAsk={() => ask()}
-      />
-    );
-  else if (screen.name === "test")
-    page = <TestView key={screen.topic} topic={screen.topic} subject={screen.subject} onHome={goHome} onAsk={ask} />;
-  else if (screen.name === "room") page = <StudyRoom onHome={goHome} />;
-  else if (screen.name === "scan")
-    page = (
-      <Scan
-        imageSrc={screen.imageSrc}
-        aspect={screen.aspect}
-        error={screen.error}
-        onRetry={lastFile ? () => readPhoto(lastFile) : undefined}
-        onHome={goHome}
-      />
-    );
-  else
-    page = (
-      <DiagramView
-        key={screen.loaded.imageSrc.slice(-40)}
-        loaded={screen.loaded}
-        topic={screen.loaded.sampleId ? undefined : pathTopic?.topic}
-        onHome={goHome}
-        onTest={openTest}
-        onAsk={() => ask()}
-      />
-    );
 
   return (
     <>
-      {page}
-      {screen.name !== "room" && <DoubtDesk context={context} open={chatOpen} onOpenChange={setChatOpen} seed={seed} />}
+      <TopBar canBack={nav.i > 0} onBack={back} onHome={goHome} onRoom={goRoom} crumbs={crumbs} />
+      {screen.name === "home" && (
+        <>
+          <Home onTopic={openTopic} onSnap={snap} onSample={openSample} onRoom={goRoom} onAsk={() => setHomeChat(true)} />
+          <DoubtDesk open={homeChat} onOpenChange={setHomeChat} />
+        </>
+      )}
+      {screen.name === "study" && (
+        <Workspace
+          s={screen}
+          go={goStudy}
+          onPhoto={readPhoto}
+          onSample={openSample}
+          onRetry={lastFile ? () => readPhoto(lastFile) : undefined}
+          onChangeTopic={goHome}
+        />
+      )}
+      {screen.name === "room" && <StudyRoom />}
     </>
   );
 }
