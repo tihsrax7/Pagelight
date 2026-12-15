@@ -1,5 +1,5 @@
 import { cleanDiagram } from "@/lib/clean";
-import { GeminiError, generateJson } from "@/lib/gemini";
+import { GeminiError, generateJson, lastNotes } from "@/lib/gemini";
 
 export const maxDuration = 120;
 
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         { status: 422 },
       );
     }
-    return Response.json({ diagram });
+    return Response.json({ diagram, notes: lastNotes });
   } catch (e) {
     if (e instanceof GeminiError) return Response.json({ error: e.message, detail: e.detail }, { status: e.status });
     console.error(e);

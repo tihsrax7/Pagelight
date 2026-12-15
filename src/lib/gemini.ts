@@ -12,6 +12,9 @@ export function modelList(): string[] {
 /** Total time we allow for all models together. Keep below maxDuration in the routes. */
 const BUDGET_MS = 110_000;
 
+/** What happened on the last call. Safe to show: model names and timings only. */
+export let lastNotes: string[] = [];
+
 export class GeminiError extends Error {
   /** Short, safe notes on what each model answered. Helps debugging. Never holds the key. */
   detail: string[] = [];
@@ -94,7 +97,10 @@ export async function generateJson(parts: Part[], schema: object, maxOutputToken
       continue;
     }
     try {
-      return JSON.parse(text);
+      const out = JSON.parse(text);
+      console.log(`Gemini ok: ${model} in ${Date.now() - started} ms`, notes.join(" | "));
+      lastNotes = [...notes, `${model}: ok ${Date.now() - started} ms`];
+      return out;
     } catch {
       lastError = new GeminiError("The AI answer was broken. Please try again.", 502);
       continue;
