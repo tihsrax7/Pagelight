@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import BookArt from "./BookArt";
 import { PATH } from "./StudyPath";
 import { STREAMS, SUBJECTS } from "@/lib/library";
 import { getRecent, type Recent } from "@/lib/recent";
@@ -49,7 +48,14 @@ export default function Home({
             Pagelight is a free study helper. Type a topic and it guides you: simple notes, a diagram that lights up, tests, and a tutor for your doubts.
           </p>
         </div>
-        <BookArt className="mx-auto hidden w-full max-w-[300px] md:block" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/hero.jpg"
+          alt="A desk lamp lighting up an open book full of diagrams"
+          width={1152}
+          height={864}
+          className="mx-auto w-full max-w-[280px] md:max-w-[420px]"
+        />
       </section>
 
       <form
