@@ -6,8 +6,8 @@ const API = "https://generativelanguage.googleapis.com/v1beta/models";
 export function modelList(): string[] {
   const forced = process.env.GEMINI_MODEL?.trim();
   if (forced) return [forced];
-  // Flash-Lite answers in about 5 seconds. Flash is the backup, and Flash-Lite gets one more try at the end.
-  return ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.5-flash-lite"];
+  // Flash places parts more accurately. If it is busy or slow, Flash-Lite answers in about 5 seconds.
+  return ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"];
 }
 
 /** Total time we allow for all models together. Keep below maxDuration in the routes. */
@@ -40,7 +40,7 @@ export async function generateJson(parts: Part[], schema: object, maxOutputToken
     // Stay inside the server time limit: the first model gets most of the time, a backup gets what is left.
     const left = BUDGET_MS - (Date.now() - started);
     if (left < 8000) break;
-    const timeout = i < models.length - 1 ? Math.min(left - 25000, 45000) : left;
+    const timeout = i === 0 ? Math.min(left - 25000, 30000) : i < models.length - 1 ? Math.min(left - 15000, 40000) : left;
     const generationConfig: Record<string, unknown> = {
       responseMimeType: "application/json",
       responseSchema: schema,
