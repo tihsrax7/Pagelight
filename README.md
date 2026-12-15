@@ -10,6 +10,11 @@ Built for Ryze Hacks 2026, theme: AI in Education.
 2. **Test it.** The labels fly off the page into a tray. Drag each one back to its blank. You get a score and see which ones you mixed up.
 3. **Catch the Lie** (boss level). Two AI tutors explain your diagram. One is lying, using a mistake real students make. Pick who is right and prove it by tapping the part. Code, not AI, picks which tutor lies and checks your proof against the parts on the page. At the end you see which kinds of tricks fooled you.
 
+Also:
+
+- **Type a topic.** No diagram? Type any school topic and get AI short notes, key words, a common trap students fall for, and a 3-question quick check.
+- **Library.** Pick a subject, then a lesson, and get short notes to revise. Only the lesson names are stored; the notes are written by AI in its own words and saved on your device.
+
 **Trust rule:** a label printed on your page shows solid. Anything the AI guessed shows dotted and says "AI guess, check your book".
 
 Three sample diagrams (heart, electric circuit, plant cell) load instantly without calling the AI, so judges can try it with no photo. Their parts were read by Gemini from the images, then checked by hand. The Catch the Lie rounds for the samples were written by us.
