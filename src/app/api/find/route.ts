@@ -9,6 +9,9 @@ export const maxDuration = 60;
 const UA = "Pagelight/1.0 (school study app; https://pagelighttt.vercel.app)";
 const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "image/svg+xml", "image/webp"]);
 
+const NOT_ENGLISH =
+  /([ _\-(](ar|be|bg|ca|cs|da|de|el|es|et|eu|fa|fi|fr|gl|he|hi|hr|hu|id|it|ja|ko|lt|lv|mk|ml|mr|nl|no|pl|pt|ro|ru|sk|sl|sr|sv|ta|te|th|tr|uk|ur|vi|zh|zh-hans|zh-hant|sch)\)?\.[a-z]+$)|multilingual|without labels|unlabell?ed|blank|numbers|numbered|farsi|deutsch|español|français|budowa/i;
+
 type Candidate = { title: string; thumb: string; page: string; artist: string; license: string };
 
 const strip = (html: unknown) =>
@@ -48,7 +51,10 @@ async function search(q: string): Promise<Candidate[]> {
     const info = ((p.imageinfo as Record<string, unknown>[] | undefined) ?? [])[0];
     if (!info) continue;
     const meta = (info.extmetadata ?? {}) as Record<string, { value?: unknown }>;
-    if (!ALLOWED_MIME.has(String(info.mime)) || Number(info.width) < 400) continue;
+    if (!ALLOWED_MIME.has(String(info.mime)) || Number(info.width) < 300) continue;
+    const name = String(p.title ?? "");
+    // Skip versions in other languages, unlabelled ones and number-only keys.
+    if (NOT_ENGLISH.test(name)) continue;
     const license = strip(meta.LicenseShortName?.value) || "see source";
     if (/fair use|non-free/i.test(license)) continue;
     out.push({
@@ -95,14 +101,20 @@ export async function POST(request: Request) {
 
   try {
     // Two searches; labelled diagrams first.
-    const [a, b] = await Promise.all([search(`${topic} labelled diagram`), search(`${topic} diagram`)]);
+    // Drop filler words so "Structure of a flower" also searches "flower".
+    const core = topic.replace(/\b(structure|parts|diagram|working|labelled|labeled|of|a|an|the|and|how|does|do|is)\b/gi, " ").replace(/\s+/g, " ").trim();
+    const queries = [`${topic} labelled diagram`, `${topic} diagram`];
+    if (core && core.toLowerCase() !== topic.toLowerCase()) queries.push(`${core} diagram`);
+    const results = await Promise.all(queries.map(search));
     const seen = new Set<string>();
-    const all = [...a, ...b].filter((c) => c.thumb && !seen.has(c.thumb) && seen.add(c.thumb)).slice(0, 6);
-    if (!all.length) return Response.json({ error: "No diagram found." }, { status: 404 });
+    const all = results
+      .flat()      .filter((c) => c.thumb && !seen.has(c.thumb) && seen.add(c.thumb))
+      .slice(0, 8);
+    if (!all.length) return Response.json({ error: "No diagram found.", notes: ["no search results"] }, { status: 404 });
 
     const pics = await Promise.all(all.map((c) => asData(c.thumb)));
     const ready = all.map((c, i) => ({ c, pic: pics[i] })).filter((x) => x.pic) as { c: Candidate; pic: { mimeType: string; data: string } }[];
-    if (!ready.length) return Response.json({ error: "No diagram found." }, { status: 404 });
+    if (!ready.length) return Response.json({ error: "No diagram found.", notes: [`${all.length} found, none could be downloaded`] }, { status: 404 });
 
     const parts: ({ text: string } | { inlineData: { mimeType: string; data: string } })[] = [];
     ready.forEach((x, i) => {
