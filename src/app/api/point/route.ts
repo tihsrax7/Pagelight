@@ -20,7 +20,7 @@ Image 1 is the whole diagram. Image 2 is a zoomed-in view of the same spot. In b
 ${title ? `The diagram is: ${title}.` : ""}
 ${names.length ? `Parts already named on this diagram: ${names.join(", ")}.` : ""}
 
-Say which part of the diagram is at the centre of the red ring. Name ANY part, even the most basic one that has no label (for example a wire, a connecting line, an arrow, the outline or wall of something, a fluid, the background liquid, a leader line, a battery terminal, a vessel, the ground, a plate). If the centre is on a label word, name the part that label points to. Use the correct textbook name.
+Say which part of the diagram is exactly under the small red cross in the centre of the ring. Name the smallest, most exact thing there: if the cross is on an arrow, name the arrow (for example "Direction of current"), not the line next to it. Name ANY part, even the most basic one that has no label (for example a wire, a connecting line, an arrow, the outline or wall of something, a fluid, the background liquid, a leader line, a battery terminal, a vessel, the ground, a plate). If the centre is on a label word, name the part that label points to. Use the correct textbook name.
 - found: false only if the ring is on empty background with nothing of the diagram there. Otherwise true.
 - name: the part's name, at most 5 words.
 - whatItIs: what it is, in at most 20 simple words, as if the student has never heard of it.
