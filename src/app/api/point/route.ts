@@ -60,6 +60,8 @@ export async function POST(request: Request) {
       ],
       SCHEMA,
       1024,
+      // Flash-Lite answers in 1 to 2 seconds and named the tapped part well in tests.
+      { fastOnly: true },
     );
     const r = (json ?? {}) as Record<string, unknown>;
     const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
