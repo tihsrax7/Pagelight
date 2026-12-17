@@ -25,6 +25,15 @@ export default function App() {
   const [homeChat, setHomeChat] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // Old versions saved AI-drawn diagrams. Pagelight no longer draws, so delete them.
+  useEffect(() => {
+    try {
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith("pagelight:drawn:"))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch {}
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
