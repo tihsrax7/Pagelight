@@ -169,7 +169,7 @@ export default function CatchTheLie({
             {proofPart && (
               <p className="mt-2 text-sm text-ink/70">
                 Proof: <b>{proofPart.name}</b>
-                {proofPart.labelSource === "printed" ? ", printed right there on your page." : " (an AI guess, check your book)."}
+                {proofPart.labelSource === "printed" && !proofPart.printedAs ? ", printed right there on your page." : " (an AI guess, check your book)."}
                 {!last.provedRight && tapped && ` You tapped ${diagram.parts.find((p) => p.id === tapped)?.name}.`}
               </p>
             )}

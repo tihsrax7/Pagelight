@@ -43,6 +43,10 @@ export function cleanDiagram(raw: unknown): Diagram {
     if (!name || !point || seenNames.has(name.toLowerCase())) continue;
     seenNames.add(name.toLowerCase());
     const labelSource = p.labelSource === "printed" ? "printed" : "guessed";
+    // A printed label that does not match the drawing: keep the real name, remember what was printed.
+    const printed = str(p.printedText, 80);
+    const printedAs =
+      labelSource === "printed" && p.labelCorrect === false && printed && printed.toLowerCase() !== name.toLowerCase() ? printed : undefined;
     const flowOrder = isNum(p.flowOrder) && (p.flowOrder as number) > 0 ? Math.round(p.flowOrder as number) : null;
     parts.push({
       id: slug(name, used),
@@ -50,6 +54,7 @@ export function cleanDiagram(raw: unknown): Diagram {
       point,
       labelBox: labelSource === "printed" ? toBox(p.labelBox) : null,
       labelSource,
+      ...(printedAs ? { printedAs } : {}),
       oneLine: str(p.oneLine, 200),
       flowOrder,
       flowCaption: flowOrder ? str(p.flowCaption, 120) || null : null,
@@ -69,5 +74,6 @@ export function cleanDiagram(raw: unknown): Diagram {
     subject: str(r.subject, 30) || "Science",
     isProcess: Boolean(r.isProcess) && flowCount >= 2,
     parts,
+    ...(r.labelsWrong === true || parts.filter((p) => p.printedAs).length >= 2 ? { labelsWrong: true } : {}),
   };
 }

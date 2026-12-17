@@ -109,6 +109,15 @@ export default function Learn({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div>
+        {diagram.labelsWrong && (
+          <div className="mb-4 rounded-2xl border border-[#f59e0b]/50 bg-[#f59e0b]/10 p-4" role="note">
+            <p className="font-semibold">Heads up: the labels on this picture don&apos;t match the drawing</p>
+            <p className="mt-1 text-sm text-ink-2">
+              Some names printed on it are wrong or jokes. Pagelight looked at the drawing itself and named each part correctly. Tap a part to see what
+              the picture said and what it really is.
+            </p>
+          </div>
+        )}
         {diagram.summary && (
           <div className="mb-4 rounded-2xl border border-line bg-card p-4">
             <p className="kicker">About this diagram · drawn by Pagelight AI</p>
@@ -196,7 +205,12 @@ export default function Learn({
                   <SpeakerIcon />
                 </button>
               </div>
-              <SourceTag source={part.labelSource} drawn={diagram.drawn} />
+              <SourceTag source={part.labelSource} drawn={diagram.drawn} fixed={!!part.printedAs} />
+              {part.printedAs && (
+                <p className="mt-3 rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/10 px-3 py-2 text-sm">
+                  Your picture says &ldquo;{part.printedAs}&rdquo;, but this part is really the <b>{part.name.toLowerCase()}</b>.
+                </p>
+              )}
               <p className="mt-3 text-lg leading-snug">{part.oneLine}</p>
               <div className="mt-5 flex gap-3">
                 <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => step(-1)}>
@@ -291,7 +305,13 @@ function TapCard({ tap }: { tap: TapState }) {
   );
 }
 
-export function SourceTag({ source, drawn }: { source: "printed" | "guessed"; drawn?: boolean }) {
+export function SourceTag({ source, drawn, fixed }: { source: "printed" | "guessed"; drawn?: boolean; fixed?: boolean }) {
+  if (fixed)
+    return (
+      <span className="mt-2 inline-flex items-center gap-1.5 border border-dashed border-ink px-2 py-0.5 font-mono text-[11px] uppercase">
+        Label on picture was wrong · real name by AI
+      </span>
+    );
   if (drawn)
     return (
       <span className="mt-2 inline-flex items-center gap-1.5 border border-dashed border-ink px-2 py-0.5 font-mono text-[11px] uppercase">

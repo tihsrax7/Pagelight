@@ -10,6 +10,8 @@ export type Part = {
   /** Where the printed label text sits on the page. Null when the AI guessed the part. */
   labelBox: Box | null;
   labelSource: "printed" | "guessed";
+  /** The printed label, when it was wrong and Pagelight replaced it with the real name. */
+  printedAs?: string;
   oneLine: string;
   /** 1, 2, 3... for process diagrams. Null when the part is not in the flow. */
   flowOrder: number | null;
@@ -23,6 +25,8 @@ export type Diagram = {
   parts: Part[];
   /** A short explanation, for diagrams Pagelight drew itself. */
   summary?: string;
+  /** True when the picture's title or labels did not match what is drawn. */
+  labelsWrong?: boolean;
   /** True when Pagelight drew the diagram for a typed topic. */
   drawn?: boolean;
   /** Where a found picture came from, shown under it. */
