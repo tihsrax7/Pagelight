@@ -69,7 +69,7 @@ export function composeDiagram(shapes: string, raw: RawPart[], meta: { title: st
   // Keep the two sides roughly even.
   const left = placed.filter((p) => p.side === "left");
   const right = placed.filter((p) => p.side === "right");
-  while (Math.abs(left.length - right.length) > 2) {
+  while (Math.abs(left.length - right.length) > 3) {
     const [from, to, side] = left.length > right.length ? [left, right, "right"] : [right, left, "left"];
     from.sort((a, b) => (side === "right" ? b.x - a.x : a.x - b.x));
     const m = from.shift()!;
