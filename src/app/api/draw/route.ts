@@ -1,4 +1,4 @@
-import { GeminiError, generateJson } from "@/lib/gemini";
+import { GeminiError, generateImage, generateJson } from "@/lib/gemini";
 import { composeDiagram, DRAW_H, DRAW_W, sanitizeShapes, type RawPart } from "@/lib/drawsvg";
 
 export const maxDuration = 120;
@@ -58,6 +58,15 @@ Rules for "parts" (5 to 12 parts):
 Also give: a short title, the subject, isProcess, and "summary": 2 or 3 simple sentences that explain what the diagram shows and how it works.`;
 }
 
+const IMAGE_PROMPT = (topic: string, subject: string) =>
+  `Draw a clean, accurate, labelled school textbook diagram of: ${topic}${subject ? ` (${subject})` : ""}. Style: like a coloured NCERT figure for classes 6 to 12, on a plain white background, flat soft colours, clear dark outlines. Label the 6 to 12 most important parts in clear, large, dark, correctly spelled English text placed beside the drawing, each joined to its part by a thin straight leader line. Use arrows for any flow or direction. No title, no paragraphs of text, no watermark, no border.`;
+
+const SUMMARY_SCHEMA = {
+  type: "OBJECT",
+  properties: { ok: { type: "BOOLEAN" }, summary: { type: "STRING" } },
+  required: ["ok", "summary"],
+};
+
 export async function POST(request: Request) {
   let topic = "";
   let subject = "";
@@ -69,6 +78,29 @@ export async function POST(request: Request) {
     return Response.json({ error: "Bad request." }, { status: 400 });
   }
   if (!topic) return Response.json({ error: "Type a topic first." }, { status: 400 });
+
+  // First choice: a real picture from Gemini's image model. The app then reads its labels like a photo.
+  const imageNotes: string[] = [];
+  try {
+    const [image, sum] = await Promise.all([
+      generateImage(IMAGE_PROMPT(topic, subject), imageNotes),
+      generateJson(
+        [
+          {
+            text: `Topic: "${topic}". If this is a school topic that has a diagram, set ok true and write "summary": 2 or 3 simple sentences (for a 14 year old, NCERT level) that explain what its diagram shows and how it works. Otherwise set ok false.`,
+          },
+        ],
+        SUMMARY_SCHEMA,
+        1024,
+        { fastOnly: true },
+      ),
+    ]);
+    const r = (sum.json ?? {}) as Record<string, unknown>;
+    if (r.ok === false) return Response.json({ error: "I couldn't find a school diagram for this topic. Try a science or geography topic." }, { status: 422 });
+    return Response.json({ image, summary: typeof r.summary === "string" ? r.summary.trim().slice(0, 600) : "", notes: [...imageNotes, ...sum.notes] });
+  } catch {
+    // Fall back to the AI drawing simple shapes, below.
+  }
 
   try {
     const { json, notes } = await generateJson([{ text: prompt(topic, subject) }], SCHEMA, 24000, { thinking: "low" });
@@ -106,7 +138,7 @@ export async function POST(request: Request) {
       isProcess: Boolean(r.isProcess),
     });
     diagram.summary = s(r.summary, 600);
-    return Response.json({ svg, diagram, notes });
+    return Response.json({ svg, diagram, notes: [...imageNotes, ...notes] });
   } catch (e) {
     if (e instanceof GeminiError) return Response.json({ error: e.message, detail: e.detail }, { status: e.status });
     console.error(e);

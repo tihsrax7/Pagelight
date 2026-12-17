@@ -10,7 +10,7 @@ import DoubtDesk from "./DoubtDesk";
 import Revise, { type ReviseTab } from "./Revise";
 import { PATH } from "./StudyPath";
 import { addRecent } from "@/lib/recent";
-import { shrinkImage, svgToJpeg } from "@/lib/image";
+import { shrinkImage, svgToJpeg, toJpeg } from "@/lib/image";
 import type { LoadedDiagram } from "@/lib/types";
 import { SAMPLES } from "@/lib/samples";
 
@@ -103,30 +103,72 @@ export default function App() {
   }
 
   async function drawTopic(topic: string, subject?: string) {
-    patchStudy({ scan: { imageSrc: "", aspect: 2, drawing: true }, loaded: undefined, step: 3, level: "learn" });
+    patchStudy({ scan: { imageSrc: "", aspect: 4 / 3, drawing: true }, loaded: undefined, step: 3, level: "learn" });
     const key = `pagelight:drawn:${topic.toLowerCase()}`;
-    try {
-      let data: { svg?: string; diagram?: LoadedDiagram["diagram"]; error?: string } | null = null;
-      try {
-        data = JSON.parse(localStorage.getItem(key) ?? "null");
-      } catch {}
-      if (!data?.svg || !data.diagram) {
-        const res = await fetch("/api/draw", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ topic, subject }),
-        });
-        data = await res.json().catch(() => ({}));
-        if (!res.ok || !data?.svg || !data.diagram) throw new Error(data?.error || "Something went wrong. Please try again.");
-        try {
-          localStorage.setItem(key, JSON.stringify({ svg: data.svg, diagram: data.diagram }));
-        } catch {}
-      }
-      const pic = await svgToJpeg(data.svg!);
-      patchStudy({ scan: undefined, loaded: { diagram: { ...data.diagram!, drawn: true }, imageSrc: pic.dataUrl, aspect: pic.aspect } });
-    } catch (e) {
+    const fail = (e: unknown, imageSrc = "", aspect = 4 / 3) => {
       const message = e instanceof Error && e.message !== "Failed to fetch" ? e.message : "No internet connection. Please try again.";
-      patchStudy({ scan: { imageSrc: "", aspect: 2, drawing: true, error: message } });
+      patchStudy({ scan: { imageSrc, aspect, drawing: true, error: message } });
+    };
+    type Cached = { imageSrc: string; aspect: number; diagram: LoadedDiagram["diagram"] };
+    try {
+      const hit = JSON.parse(localStorage.getItem(key) ?? "null") as Cached | null;
+      if (hit?.imageSrc && hit.diagram) {
+        patchStudy({ scan: undefined, loaded: { diagram: hit.diagram, imageSrc: hit.imageSrc, aspect: hit.aspect } });
+        return;
+      }
+    } catch {}
+    const save = (c: Cached) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(c));
+      } catch {}
+    };
+
+    let data: { image?: string; summary?: string; svg?: string; diagram?: LoadedDiagram["diagram"]; error?: string };
+    try {
+      const res = await fetch("/api/draw", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ topic, subject }),
+      });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok || (!data.image && !data.svg)) throw new Error(data.error || "Something went wrong. Please try again.");
+    } catch (e) {
+      return fail(e);
+    }
+
+    if (data.svg && data.diagram) {
+      try {
+        const pic = await svgToJpeg(data.svg);
+        const diagram = { ...data.diagram, drawn: true };
+        save({ imageSrc: pic.dataUrl, aspect: pic.aspect, diagram });
+        patchStudy({ scan: undefined, loaded: { diagram, imageSrc: pic.dataUrl, aspect: pic.aspect } });
+      } catch (e) {
+        fail(e);
+      }
+      return;
+    }
+
+    // A real picture: show it, then read its labels like a photo.
+    let pic: { dataUrl: string; aspect: number };
+    try {
+      pic = await toJpeg(data.image!, 1600);
+    } catch (e) {
+      return fail(e);
+    }
+    patchStudy({ scan: { imageSrc: pic.dataUrl, aspect: pic.aspect, drawing: true } });
+    try {
+      const res = await fetch("/api/read", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ image: pic.dataUrl }),
+      });
+      const read = await res.json().catch(() => ({}));
+      if (!res.ok || !read.diagram) throw new Error(read.error || "Something went wrong. Please try again.");
+      const diagram = { ...read.diagram, summary: data.summary || undefined, drawn: true };
+      save({ imageSrc: pic.dataUrl, aspect: pic.aspect, diagram });
+      patchStudy({ scan: undefined, loaded: { diagram, imageSrc: pic.dataUrl, aspect: pic.aspect } });
+    } catch (e) {
+      fail(e, pic.dataUrl, pic.aspect);
     }
   }
 
