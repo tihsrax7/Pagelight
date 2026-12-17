@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Stage, { at } from "./Stage";
-import { markTap, speak } from "@/lib/image";
+import { markTap } from "@/lib/image";
+import SpeakButton from "./SpeakButton";
 import type { LoadedDiagram, Part, Point } from "@/lib/types";
 
 type Tapped = { name: string; whatItIs: string; whatItDoes: string; found: boolean };
@@ -197,13 +198,7 @@ export default function Learn({
             <div key={part.id} className="fly-in">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="serif text-[2rem] leading-tight">{part.name}</h2>
-                <button
-                  className="btn btn-ghost shrink-0 px-2.5 py-1.5"
-                  onClick={() => speak(`${part.name}. ${part.oneLine}`)}
-                  aria-label="Read aloud"
-                >
-                  <SpeakerIcon />
-                </button>
+                <SpeakButton text={`${part.name}. ${part.oneLine}`} />
               </div>
               <SourceTag source={part.labelSource} drawn={diagram.drawn} fixed={!!part.printedAs} />
               {part.printedAs && (
@@ -287,9 +282,7 @@ function TapCard({ tap }: { tap: TapState }) {
       <div className="flex items-start justify-between gap-3">
         <h2 className="serif text-[2rem] leading-tight">{p.name}</h2>
         {p.found && (
-          <button className="btn btn-ghost shrink-0 px-2.5 py-1.5" onClick={() => speak(`${p.name}. ${p.whatItIs} ${p.whatItDoes}`)} aria-label="Read aloud">
-            <SpeakerIcon />
-          </button>
+          <SpeakButton text={`${p.name}. ${p.whatItIs} ${p.whatItDoes}`} />
         )}
       </div>
       {p.found && (
@@ -333,15 +326,6 @@ function PlayIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
       <path d="M3 1.5 L14 8 L3 14.5 Z" fill="currentColor" />
-    </svg>
-  );
-}
-
-function SpeakerIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-      <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
-      <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
     </svg>
   );
 }

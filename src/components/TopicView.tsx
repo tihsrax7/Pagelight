@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { speak } from "@/lib/image";
+import SpeakButton from "./SpeakButton";
 import type { Notes } from "@/lib/library";
 import { track } from "@/lib/progress";
 
@@ -82,13 +82,7 @@ function NotesBody({ notes, onNext }: { notes: Notes; onNext: () => void }) {
       <p className="kicker">{notes.subject} · short notes</p>
       <div className="mt-2 flex items-start justify-between gap-4">
         <h1 className="serif text-[2.4rem] leading-[1.05] md:text-5xl">{notes.title}</h1>
-        <button
-          className="btn btn-ghost mt-2 shrink-0 px-3 py-2"
-          aria-label="Read the notes aloud"
-          onClick={() => speak(`${notes.title}. ${notes.notes.join(" ")}`)}
-        >
-          🔊
-        </button>
+        <SpeakButton className="mt-2" label="Read the notes aloud" text={`${notes.title}. ${notes.notes.join(" ")}`} />
       </div>
 
       <ol className="mt-8 border-t border-ink/20">
