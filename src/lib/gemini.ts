@@ -26,7 +26,18 @@ export class GeminiError extends Error {
 type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 type Attempt = { ok: true; json: unknown; model: string } | { ok: false; error: GeminiError; model: string };
 
-async function callOnce(model: string, parts: Part[], schema: object, maxOutputTokens: number, timeoutMs: number, key: string, notes: string[]): Promise<Attempt> {
+type Thinking = "low" | "medium" | "high";
+
+async function callOnce(
+  model: string,
+  parts: Part[],
+  schema: object,
+  maxOutputTokens: number,
+  timeoutMs: number,
+  key: string,
+  notes: string[],
+  thinking?: Thinking,
+): Promise<Attempt> {
   const started = Date.now();
   const generationConfig: Record<string, unknown> = {
     responseMimeType: "application/json",
@@ -36,7 +47,7 @@ async function callOnce(model: string, parts: Part[], schema: object, maxOutputT
   };
   // Google recommends little or no thinking for spotting things in images. It is also faster.
   if (model.includes("2.5")) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-  else if (model.startsWith("gemini-3")) generationConfig.thinkingConfig = { thinkingLevel: "minimal" };
+  else if (model.startsWith("gemini-3")) generationConfig.thinkingConfig = { thinkingLevel: thinking ?? "minimal" };
 
   const fail = (error: GeminiError, note: string): Attempt => {
     notes.push(`${model}: ${note} (${Date.now() - started} ms)`);
@@ -88,12 +99,12 @@ export async function generateJson(
   parts: Part[],
   schema: object,
   maxOutputTokens = 8192,
-  opts: { fastOnly?: boolean } = {},
+  opts: { fastOnly?: boolean; thinking?: Thinking } = {},
 ): Promise<{ json: unknown; notes: string[] }> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new GeminiError("The AI key is not set up yet. Try one of the sample diagrams.", 503);
   const notes: string[] = [];
-  const run = (model: string, timeout: number) => callOnce(model, parts, schema, maxOutputTokens, timeout, key, notes);
+  const run = (model: string, timeout: number) => callOnce(model, parts, schema, maxOutputTokens, timeout, key, notes, opts.thinking);
 
   const forced = process.env.GEMINI_MODEL?.trim();
   if (forced) {

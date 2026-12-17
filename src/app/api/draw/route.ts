@@ -11,6 +11,7 @@ const SCHEMA = {
     subject: { type: "STRING" },
     summary: { type: "STRING" },
     isProcess: { type: "BOOLEAN" },
+    layout: { type: "STRING" },
     shapes: { type: "STRING" },
     parts: {
       type: "ARRAY",
@@ -30,7 +31,7 @@ const SCHEMA = {
     },
   },
   required: ["ok", "title", "subject", "summary", "isProcess", "shapes", "parts"],
-  propertyOrdering: ["ok", "title", "subject", "summary", "isProcess", "shapes", "parts"],
+  propertyOrdering: ["ok", "title", "subject", "summary", "isProcess", "layout", "shapes", "parts"],
 };
 
 function prompt(topic: string, subject: string) {
@@ -38,16 +39,20 @@ function prompt(topic: string, subject: string) {
 Draw the standard textbook diagram for this topic: "${topic}"${subject ? ` (subject: ${subject})` : ""}.
 If the topic has no sensible diagram, or is not a school topic, set ok false and leave the rest empty.
 
+First write "layout": a short plan (at most 80 words) of where each part sits, with rough x and y numbers, so the parts are in the correct places and proportions, like the NCERT figure.
+
 Rules for "shapes":
 - Plain SVG elements only, with NO <svg> wrapper: rect, circle, ellipse, line, polyline, polygon, path, g, defs, linearGradient, radialGradient, stop, marker.
 - NO text at all (no <text>). Labels are added later by the app.
 - Everything must fit inside x 0 to ${DRAW_W} and y 0 to ${DRAW_H}. Use most of that space. Keep a clear, simple, accurate textbook look.
 - Use soft, clear fill colours (like a coloured NCERT figure) with dark outlines (stroke-width 3). Use arrows (a marker) for any flow or direction.
-- Draw every part that you list below, so each part is clearly visible.
+- Draw every part that you list below as its own clear, recognisable shape, in the correct position. Use the standard symbols where a subject has them (for example circuit symbols for a cell, bulb, switch and resistor).
+- Every element must be complete and valid (a circle needs cx, cy and r; a path needs d). No elements outside the box.
+- Keep a 40 unit empty margin inside the box edges.
 
 Rules for "parts" (5 to 12 parts):
 - name: the correct textbook name, at most 4 words.
-- x, y: a point ON that part in the drawing (same 0 to ${DRAW_W} by 0 to ${DRAW_H} space), where a label line should touch it.
+- x, y: a point INSIDE or ON that part's shape in your drawing (same 0 to ${DRAW_W} by 0 to ${DRAW_H} space). Check it against your shapes. A label line will be drawn to it.
 - oneLine: what it is or does, in at most 16 simple words, for a 14 year old.
 - flowOrder and flowCaption: only if the diagram shows an order of steps (flow of blood, current, a cycle, light rays). Otherwise null.
 Also give: a short title, the subject, isProcess, and "summary": 2 or 3 simple sentences that explain what the diagram shows and how it works.`;
@@ -66,7 +71,7 @@ export async function POST(request: Request) {
   if (!topic) return Response.json({ error: "Type a topic first." }, { status: 400 });
 
   try {
-    const { json, notes } = await generateJson([{ text: prompt(topic, subject) }], SCHEMA, 16384);
+    const { json, notes } = await generateJson([{ text: prompt(topic, subject) }], SCHEMA, 24000, { thinking: "low" });
     const r = (json ?? {}) as Record<string, unknown>;
     const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
     if (r.ok === false) return Response.json({ error: "I couldn't find a school diagram for this topic. Try a science or geography topic." }, { status: 422 });
