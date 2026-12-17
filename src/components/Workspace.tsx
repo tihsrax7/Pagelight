@@ -239,7 +239,7 @@ function SnapPanel({
           <p className="kicker">No diagram with you?</p>
           <h2 className="serif mt-1 text-3xl leading-tight">Let Pagelight find {topic} for you</h2>
           <p className="mt-2 max-w-xl text-ink-2">
-            Pagelight looks for a real labelled diagram (free to use, with credit). If it can&apos;t find a good one, the AI draws one. Then tap any part to learn it and test yourself.
+            Pagelight searches the web (Wikipedia and Wikimedia Commons) for a real labelled diagram that is free to use, and shows who made it. Then tap any part to learn it and test yourself.
           </p>
           <button className="btn btn-primary mt-4" onClick={() => onDraw(topic)}>
             ✦ Get the diagram

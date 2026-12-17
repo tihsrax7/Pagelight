@@ -26,26 +26,7 @@ const strip = (html: unknown) =>
         .slice(0, 120)
     : "";
 
-async function search(q: string): Promise<Candidate[]> {
-  const url =
-    "https://commons.wikimedia.org/w/api.php?" +
-    new URLSearchParams({
-      action: "query",
-      format: "json",
-      generator: "search",
-      gsrsearch: q,
-      gsrnamespace: "6",
-      gsrlimit: "12",
-      prop: "imageinfo",
-      iiprop: "url|extmetadata|size|mime",
-      iiurlwidth: "1024",
-    });
-  const res = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(10000) });
-  if (!res.ok) return [];
-  const data = await res.json().catch(() => null);
-  const pages = Object.values((data?.query?.pages ?? {}) as Record<string, Record<string, unknown>>).sort(
-    (a, b) => Number(a.index ?? 0) - Number(b.index ?? 0),
-  );
+function toCandidates(pages: Record<string, unknown>[]): Candidate[] {
   const out: Candidate[] = [];
   for (const p of pages) {
     const info = ((p.imageinfo as Record<string, unknown>[] | undefined) ?? [])[0];
@@ -53,12 +34,12 @@ async function search(q: string): Promise<Candidate[]> {
     const meta = (info.extmetadata ?? {}) as Record<string, { value?: unknown }>;
     if (!ALLOWED_MIME.has(String(info.mime)) || Number(info.width) < 300) continue;
     const name = String(p.title ?? "");
-    // Skip versions in other languages, unlabelled ones and number-only keys.
-    if (NOT_ENGLISH.test(name)) continue;
+    // Skip versions in other languages, unlabelled ones, icons and logos.
+    if (NOT_ENGLISH.test(name) || JUNK.test(name)) continue;
     const license = strip(meta.LicenseShortName?.value) || "see source";
     if (/fair use|non-free/i.test(license)) continue;
     out.push({
-      title: String(p.title ?? "").replace(/^File:/, "").replace(/\.[a-z]+$/i, ""),
+      title: name.replace(/^File:/, "").replace(/\.[a-z]+$/i, ""),
       thumb: String(info.thumburl ?? info.url ?? ""),
       page: String(info.descriptionurl ?? ""),
       artist: strip(meta.Artist?.value) || "Unknown",
@@ -67,6 +48,59 @@ async function search(q: string): Promise<Candidate[]> {
   }
   return out;
 }
+
+async function getJson(url: string): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+const INFO = { prop: "imageinfo", iiprop: "url|extmetadata|size|mime", iiurlwidth: "1024" };
+
+/** Searches files on Wikimedia Commons. */
+async function search(q: string): Promise<Candidate[]> {
+  const data = await getJson(
+    "https://commons.wikimedia.org/w/api.php?" +
+      new URLSearchParams({ action: "query", format: "json", generator: "search", gsrsearch: q, gsrnamespace: "6", gsrlimit: "15", ...INFO }),
+  );
+  const pages = Object.values(((data?.query as Record<string, unknown>)?.pages ?? {}) as Record<string, Record<string, unknown>>).sort(
+    (a, b) => Number(a.index ?? 0) - Number(b.index ?? 0),
+  );
+  return toCandidates(pages);
+}
+
+/** Finds the Wikipedia articles for the topic and takes the diagrams shown inside them. */
+async function fromWikipedia(q: string): Promise<Candidate[]> {
+  const data = await getJson(
+    "https://en.wikipedia.org/w/api.php?" +
+      new URLSearchParams({ action: "query", format: "json", generator: "search", gsrsearch: q, gsrlimit: "3", prop: "images", imlimit: "60" }),
+  );
+  const pages = Object.values(((data?.query as Record<string, unknown>)?.pages ?? {}) as Record<string, Record<string, unknown>>).sort(
+    (a, b) => Number(a.index ?? 0) - Number(b.index ?? 0),
+  );
+  const files: string[] = [];
+  for (const p of pages)
+    for (const im of (p.images as { title?: string }[] | undefined) ?? []) {
+      const t = String(im.title ?? "");
+      if (t && !files.includes(t) && !JUNK.test(t) && !NOT_ENGLISH.test(t)) files.push(t);
+    }
+  // Diagram-like file names first.
+  const score = (t: string) => (DIAGRAMMY.test(t) ? 0 : 1) + (/\.svg$/i.test(t) ? 0 : 0.5);
+  const pick = files.sort((a, b) => score(a) - score(b)).slice(0, 20);
+  if (!pick.length) return [];
+  const info = await getJson(
+    "https://en.wikipedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", titles: pick.join("|"), ...INFO }),
+  );
+  const got = Object.values(((info?.query as Record<string, unknown>)?.pages ?? {}) as Record<string, Record<string, unknown>>);
+  return toCandidates(got).sort((a, b) => score(a.title) - score(b.title));
+}
+
+const JUNK = /logo|icon|symbol|commons-|wiki|question[ _]book|edit-clear|ambox|padlock|portal|flag[ _]of|crystal[ _]clear|nuvola|stub|disambig|folder|audio|speaker|sound|\.(ogg|oga|webm|pdf|tif|tiff|gif)$/i;
+const DIAGRAMMY = /diagram|labell?ed|structure|parts|anatomy|scheme|schematic|cycle|section|process|en\.svg|_en\b| en\b/i;
 
 async function asData(url: string): Promise<{ mimeType: string; data: string } | null> {
   try {
@@ -104,12 +138,15 @@ export async function POST(request: Request) {
     // Drop filler words so "Structure of a flower" also searches "flower".
     const core = topic.replace(/\b(structure|parts|diagram|working|labelled|labeled|of|a|an|the|and|how|does|do|is)\b/gi, " ").replace(/\s+/g, " ").trim();
     const queries = [`${topic} labelled diagram`, `${topic} diagram`];
-    if (core && core.toLowerCase() !== topic.toLowerCase()) queries.push(`${core} diagram`);
-    const results = await Promise.all(queries.map(search));
+    if (core && core.toLowerCase() !== topic.toLowerCase()) queries.push(`${core} diagram`, `${core} labelled`);
+    const [wiki, ...results] = await Promise.all([fromWikipedia(core || topic), ...queries.map(search)]);
+    // Take turns: one from the Wikipedia article, one from each search, and so on.
+    const lists = [wiki, ...results];
+    const mixed: Candidate[] = [];
+    for (let i = 0; i < 15; i++) for (const l of lists) if (l[i]) mixed.push(l[i]);
     const seen = new Set<string>();
-    const all = results
-      .flat()      .filter((c) => c.thumb && !seen.has(c.thumb) && seen.add(c.thumb))
-      .slice(0, 8);
+    const all = mixed      .filter((c) => c.thumb && !seen.has(c.thumb) && seen.add(c.thumb))
+      .slice(0, 10);
     if (!all.length) return Response.json({ error: "No diagram found.", notes: ["no search results"] }, { status: 404 });
 
     const pics = await Promise.all(all.map((c) => asData(c.thumb)));
@@ -123,8 +160,8 @@ export async function POST(request: Request) {
     });
     parts.push({
       text: `A school student (classes 6 to 12, NCERT level) wants to study the diagram of: "${topic}".
-Pick the ONE picture above that is the best study diagram of exactly this topic: a clear drawing with its parts labelled by readable ENGLISH words (not numbers or letters only, not another language), correct, not cluttered, and not a photo of a real object.
-Return its number in "best". If none of them is a good labelled English diagram of this topic, return -1.`,
+Pick the ONE picture above that is the best study diagram for this topic: a clear drawing (or flowchart) of this topic or its main structure, with parts labelled in readable ENGLISH words (a number key in English is also fine), correct, and not too cluttered. Prefer the one most like a school textbook figure. Avoid photos, maps, charts of numbers and pictures with no labels.
+Return its number in "best". Return -1 only if none of them is a labelled diagram about this topic.`,
     });
     const { json, notes } = await generateJson(parts, PICK_SCHEMA, 512, { fastOnly: true });
     const best = Number((json as Record<string, unknown>)?.best);

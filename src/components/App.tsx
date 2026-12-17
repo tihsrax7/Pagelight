@@ -10,7 +10,7 @@ import DoubtDesk from "./DoubtDesk";
 import Revise, { type ReviseTab } from "./Revise";
 import { PATH } from "./StudyPath";
 import { addRecent } from "@/lib/recent";
-import { shrinkImage, svgToJpeg, toJpeg } from "@/lib/image";
+import { shrinkImage, toJpeg } from "@/lib/image";
 import type { LoadedDiagram } from "@/lib/types";
 import { SAMPLES } from "@/lib/samples";
 
@@ -104,7 +104,7 @@ export default function App() {
 
   async function drawTopic(topic: string, subject?: string) {
     patchStudy({ scan: { imageSrc: "", aspect: 4 / 3, drawing: true }, loaded: undefined, step: 3, level: "learn" });
-    const key = `pagelight:drawn:${topic.toLowerCase()}`;
+    const key = `pagelight:found:${topic.toLowerCase()}`;
     const fail = (e: unknown, imageSrc = "", aspect = 4 / 3) => {
       const message = e instanceof Error && e.message !== "Failed to fetch" ? e.message : "No internet connection. Please try again.";
       patchStudy({ scan: { imageSrc, aspect, drawing: true, error: message } });
@@ -125,9 +125,6 @@ export default function App() {
 
     let data: {
       image?: string;
-      summary?: string;
-      svg?: string;
-      diagram?: LoadedDiagram["diagram"];
       credit?: LoadedDiagram["diagram"]["credit"];
       error?: string;
     } = {};
@@ -141,32 +138,12 @@ export default function App() {
       const found = await res.json().catch(() => ({}));
       if (res.ok && found.image) data = { image: found.image, credit: found.credit };
     } catch {}
-    // 2. Nothing good found: let the AI draw one.
-    if (!data.image) {
-      try {
-        const res = await fetch("/api/draw", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ topic, subject }),
-        });
-        data = await res.json().catch(() => ({}));
-        if (!res.ok || (!data.image && !data.svg)) throw new Error(data.error || "Something went wrong. Please try again.");
-      } catch (e) {
-        return fail(e);
-      }
-    }
-
-    if (data.svg && data.diagram) {
-      try {
-        const pic = await svgToJpeg(data.svg);
-        const diagram = { ...data.diagram, drawn: true };
-        save({ imageSrc: pic.dataUrl, aspect: pic.aspect, diagram });
-        patchStudy({ scan: undefined, loaded: { diagram, imageSrc: pic.dataUrl, aspect: pic.aspect } });
-      } catch (e) {
-        fail(e);
-      }
-      return;
-    }
+    if (!data.image)
+      return fail(
+        new Error(
+          `I couldn't find a good labelled diagram of "${topic}" on the web. Try a more exact name (for example "parts of a flower"), or snap the diagram from your book.`,
+        ),
+      );
 
     // A real picture: show it, then read its labels like a photo.
     let pic: { dataUrl: string; aspect: number };
@@ -184,9 +161,7 @@ export default function App() {
       });
       const read = await res.json().catch(() => ({}));
       if (!res.ok || !read.diagram) throw new Error(read.error || "Something went wrong. Please try again.");
-      const diagram = data.credit
-        ? { ...read.diagram, credit: data.credit }
-        : { ...read.diagram, summary: data.summary || undefined, drawn: true };
+      const diagram = { ...read.diagram, credit: data.credit };
       save({ imageSrc: pic.dataUrl, aspect: pic.aspect, diagram });
       patchStudy({ scan: undefined, loaded: { diagram, imageSrc: pic.dataUrl, aspect: pic.aspect } });
     } catch (e) {

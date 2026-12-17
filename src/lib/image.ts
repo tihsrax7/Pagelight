@@ -107,23 +107,6 @@ export async function markTap(src: string, y: number, x: number): Promise<{ full
   return { full: c1.toDataURL("image/jpeg", 0.85), zoom: c2.toDataURL("image/jpeg", 0.85) };
 }
 
-/** Turns the SVG that Pagelight drew into a JPEG, so it works like a photo everywhere. */
-export async function svgToJpeg(svg: string): Promise<{ dataUrl: string; aspect: number }> {
-  const src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svg)));
-  const img = await loadImage(src);
-  const w = img.naturalWidth || 1540;
-  const h = img.naturalHeight || 780;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Your browser could not draw the picture.");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(img, 0, 0, w, h);
-  return { dataUrl: canvas.toDataURL("image/jpeg", 0.9), aspect: w / h };
-}
-
 /** Re-saves any picture (data URL) as a JPEG of at most `max` px. */
 export async function toJpeg(src: string, max = 1600): Promise<{ dataUrl: string; aspect: number }> {
   const img = await loadImage(src);

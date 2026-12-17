@@ -33,7 +33,7 @@ The sample images are not ours. They are used only as demo inputs for this stude
 - Electric circuit: Orchids The International School (orchidsinternationalschool.com).
 - Plant cell: made on kuraplan.com.
 
-- Diagrams found for a typed topic come from Wikimedia Commons (free licences such as CC BY-SA and public domain). The app shows the title, author, licence and a link under each one. If no good one is found, Gemini draws a simple labelled diagram instead.
+- Diagrams found for a typed topic come from Wikimedia Commons (free licences such as CC BY-SA and public domain). The app shows the title, author, licence and a link under each one. Pagelight never draws its own diagrams.
 
 ## Tech
 

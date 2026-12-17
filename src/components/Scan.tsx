@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Stage from "./Stage";
 
-const DRAW_STEPS = ["Searching for a real diagram…", "Picking the clearest one…", "If none fits, drawing one…", "Finding every part…"];
+const DRAW_STEPS = ["Searching the web for a real diagram…", "Looking in Wikipedia and Wikimedia…", "Picking the clearest one…", "Finding every part…"];
 const STEPS = ["Reading the printed labels…", "Following the leader lines…", "Finding every part…", "Working out the flow…"];
 
 export default function Scan({
@@ -45,7 +45,7 @@ export default function Scan({
       </div>
       {error ? (
         <div className="mx-auto mt-8 max-w-md">
-          <p className="kicker text-signal">{drawing ? "Couldn't draw it" : "Couldn't read it"}</p>
+          <p className="kicker text-signal">{drawing ? "Couldn't find one" : "Couldn't read it"}</p>
           <p className="mt-2 text-lg font-bold leading-snug">{error}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             {onRetry && (imageSrc || drawing) && (
