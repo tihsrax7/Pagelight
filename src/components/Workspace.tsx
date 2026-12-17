@@ -237,12 +237,12 @@ function SnapPanel({
       {topic && (
         <div className="cmdbar mb-8 rounded-2xl p-5">
           <p className="kicker">No diagram with you?</p>
-          <h2 className="serif mt-1 text-3xl leading-tight">Let Pagelight draw {topic} for you</h2>
+          <h2 className="serif mt-1 text-3xl leading-tight">Let Pagelight find {topic} for you</h2>
           <p className="mt-2 max-w-xl text-ink-2">
-            The AI draws a labelled diagram and explains it. Then tap any part to learn it, and test yourself on it.
+            Pagelight looks for a real labelled diagram (free to use, with credit). If it can't find a good one, the AI draws one. Then tap any part to learn it and test yourself.
           </p>
           <button className="btn btn-primary mt-4" onClick={() => onDraw(topic)}>
-            ✦ Draw the diagram
+            ✦ Get the diagram
           </button>
         </div>
       )}

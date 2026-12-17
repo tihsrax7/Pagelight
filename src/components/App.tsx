@@ -123,17 +123,37 @@ export default function App() {
       } catch {}
     };
 
-    let data: { image?: string; summary?: string; svg?: string; diagram?: LoadedDiagram["diagram"]; error?: string };
+    let data: {
+      image?: string;
+      summary?: string;
+      svg?: string;
+      diagram?: LoadedDiagram["diagram"];
+      credit?: LoadedDiagram["diagram"]["credit"];
+      error?: string;
+    } = {};
+    // 1. Look for a real, free-to-use diagram first.
     try {
-      const res = await fetch("/api/draw", {
+      const res = await fetch("/api/find", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ topic, subject }),
+        body: JSON.stringify({ topic }),
       });
-      data = await res.json().catch(() => ({}));
-      if (!res.ok || (!data.image && !data.svg)) throw new Error(data.error || "Something went wrong. Please try again.");
-    } catch (e) {
-      return fail(e);
+      const found = await res.json().catch(() => ({}));
+      if (res.ok && found.image) data = { image: found.image, credit: found.credit };
+    } catch {}
+    // 2. Nothing good found: let the AI draw one.
+    if (!data.image) {
+      try {
+        const res = await fetch("/api/draw", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ topic, subject }),
+        });
+        data = await res.json().catch(() => ({}));
+        if (!res.ok || (!data.image && !data.svg)) throw new Error(data.error || "Something went wrong. Please try again.");
+      } catch (e) {
+        return fail(e);
+      }
     }
 
     if (data.svg && data.diagram) {
@@ -164,7 +184,9 @@ export default function App() {
       });
       const read = await res.json().catch(() => ({}));
       if (!res.ok || !read.diagram) throw new Error(read.error || "Something went wrong. Please try again.");
-      const diagram = { ...read.diagram, summary: data.summary || undefined, drawn: true };
+      const diagram = data.credit
+        ? { ...read.diagram, credit: data.credit }
+        : { ...read.diagram, summary: data.summary || undefined, drawn: true };
       save({ imageSrc: pic.dataUrl, aspect: pic.aspect, diagram });
       patchStudy({ scan: undefined, loaded: { diagram, imageSrc: pic.dataUrl, aspect: pic.aspect } });
     } catch (e) {

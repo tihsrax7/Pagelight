@@ -25,6 +25,8 @@ export type Diagram = {
   summary?: string;
   /** True when Pagelight drew the diagram for a typed topic. */
   drawn?: boolean;
+  /** Where a found picture came from, shown under it. */
+  credit?: { title: string; artist: string; license: string; url: string; source: string };
 };
 
 export type LoadedDiagram = {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Stage from "./Stage";
 
-const DRAW_STEPS = ["Planning the diagram…", "Drawing every part…", "Adding the labels…", "Writing the explanation…"];
+const DRAW_STEPS = ["Searching for a real diagram…", "Picking the clearest one…", "If none fits, drawing one…", "Finding every part…"];
 const STEPS = ["Reading the printed labels…", "Following the leader lines…", "Finding every part…", "Working out the flow…"];
 
 export default function Scan({

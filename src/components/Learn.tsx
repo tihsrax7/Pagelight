@@ -146,6 +146,15 @@ export default function Learn({
           {!playing && tap && <div className={`tapmark ${tap.status === "loading" ? "busy" : ""}`} style={at(tap.point)} />}
           {playing && flowPart && <div className="flowdot" style={at(flowPart.point)} />}
         </Stage>
+        {diagram.credit && (
+          <p className="mt-2 text-center text-xs text-ink-3">
+            Picture found on {diagram.credit.source}:{" "}
+            <a href={diagram.credit.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
+              {diagram.credit.title}
+            </a>{" "}
+            by {diagram.credit.artist}, {diagram.credit.license}.
+          </p>
+        )}
         {/* The flow caption sits under the picture, never on top of it. */}
         {playing && flowPart && (
           <div className="fly-in mx-auto mt-3 max-w-xl rounded-xl border border-line bg-card px-4 py-3" aria-live="polite">
