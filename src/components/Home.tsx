@@ -305,72 +305,198 @@ function StudyRoomCard({ sources, onRoom }: { sources: Source[]; onRoom: () => v
 }
 
 const RAYS = [
-  { id: "notes", x: 250, y: 46, shape: "hex", label: "Every part lights up", color: "#7c3aed" },
-  { id: "test", x: 262, y: 100, shape: "square", label: "Labels off, test yourself", color: "#06b6d4" },
-  { id: "lie", x: 250, y: 152, shape: "tri", label: "Catch the lying tutor", color: "#4f46e5" },
+  { id: "notes", x: 262, y: 50, shape: "hex", label: "Every part lights up", color: "#c084fc" },
+  { id: "test", x: 270, y: 110, shape: "square", label: "Labels off, test yourself", color: "#22d3ee" },
+  { id: "lie", x: 262, y: 170, shape: "tri", label: "Catch the lying tutor", color: "#8b5cf6" },
 ];
 
-function DiagramLabCard({ onSnap, onSample }: { onSnap: () => void; onSample: (id: string) => void }) {
-  const [on, setOn] = useState(0);
-  const ray = RAYS[on];
+function hexPts(x: number, y: number, r: number) {
+  return Array.from({ length: 6 }, (_, k) => `${x + r * Math.cos((Math.PI / 3) * k - Math.PI / 2)},${y + r * Math.sin((Math.PI / 3) * k - Math.PI / 2)}`).join(" ");
+}
+
+function RayShape({ shape, x, y, color, lit }: { shape: string; x: number; y: number; color: string; lit: boolean }) {
+  const fill = lit ? `${color}33` : "rgba(17,17,24,0.6)";
+  const common = { stroke: color, strokeWidth: 2.4, strokeLinejoin: "round" as const, filter: "url(#lab-glow)" };
+  if (shape === "hex")
+    return (
+      <>
+        <polygon points={hexPts(x, y, 15)} fill={fill} {...common} />
+        <polygon points={hexPts(x, y, 8)} fill="none" stroke={color} strokeWidth="1.6" />
+      </>
+    );
+  if (shape === "square")
+    return (
+      <>
+        <rect x={x - 14} y={y - 14} width="28" height="28" rx="5" fill={fill} {...common} />
+        <rect x={x - 7.5} y={y - 7.5} width="15" height="15" rx="2.5" fill="none" stroke={color} strokeWidth="1.6" />
+      </>
+    );
   return (
-    <div className="panel flex flex-col p-5">
-      <CardHead title="Diagram Lab" hint="Tap a shape" />
-      <svg viewBox="0 0 300 200" className="mt-2 w-full" role="img" aria-label="Light passes through a lens and a prism and splits into three rays">
-        <defs>
-          <linearGradient id="beam" x1="0" x2="1">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0.95" />
-          </linearGradient>
-          <linearGradient id="prism" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#7c3aed" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#06b6d4" stopOpacity="0.35" />
-          </linearGradient>
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="3" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-        <rect x="8" y="98" width="92" height="4" rx="2" fill="url(#beam)" filter="url(#glow)" />
-        <ellipse cx="62" cy="100" rx="7" ry="26" fill="none" stroke="#a5b4fc" strokeOpacity="0.7" strokeWidth="2" />
-        <polygon points="128,62 160,138 96,138" fill="url(#prism)" stroke="#c4b5fd" strokeWidth="1.5" filter="url(#glow)" />
-        {RAYS.map((r, i) => (
-          <g key={r.id}>
-            <line x1="138" y1="100" x2={r.x - 14} y2={r.y} stroke={r.color} strokeWidth={i === on ? 3 : 1.5} strokeOpacity={i === on ? 1 : 0.5} filter={i === on ? "url(#glow)" : undefined} />
-            <g onClick={() => setOn(i)} onMouseEnter={() => setOn(i)} style={{ cursor: "pointer" }} role="button" aria-label={r.label}>
-              <circle cx={r.x} cy={r.y} r="20" fill="transparent" />
-              {r.shape === "hex" && (
-                <polygon
-                  points={Array.from({ length: 6 }, (_, k) => `${r.x + 12 * Math.cos((Math.PI / 3) * k - Math.PI / 6)},${r.y + 12 * Math.sin((Math.PI / 3) * k - Math.PI / 6)}`).join(" ")}
-                  fill={i === on ? `${r.color}55` : "none"}
-                  stroke={r.color}
-                  strokeWidth="2"
-                />
-              )}
-              {r.shape === "square" && <rect x={r.x - 11} y={r.y - 11} width="22" height="22" rx="2" fill={i === on ? `${r.color}55` : "none"} stroke={r.color} strokeWidth="2" />}
-              {r.shape === "tri" && (
-                <polygon points={`${r.x},${r.y - 12} ${r.x + 12},${r.y + 10} ${r.x - 12},${r.y + 10}`} fill={i === on ? `${r.color}55` : "none"} stroke={r.color} strokeWidth="2" />
-              )}
+    <>
+      <polygon points={`${x},${y - 16} ${x + 16},${y + 12} ${x - 16},${y + 12}`} fill={fill} {...common} />
+      <polygon points={`${x},${y - 6} ${x + 7},${y + 7} ${x - 7},${y + 7}`} fill="none" stroke={color} strokeWidth="1.6" />
+    </>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    </svg>
+  );
+}
+
+function TapIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9 11V5a1.5 1.5 0 0 1 3 0v5m0-1a1.5 1.5 0 0 1 3 0v1m0 0a1.5 1.5 0 0 1 3 0v4c0 3-2 6-5.5 6S8 19 6.5 16.5L5 14a1.5 1.5 0 0 1 2.5-1.6L9 14" />
+    </svg>
+  );
+}
+
+function DiagramLabCard({ onSnap, onSample }: { onSnap: () => void; onSample: (id: string) => void }) {
+  const [on, setOn] = useState(1);
+  const ray = RAYS[on];
+  const ox = 152;
+  const oy = 112;
+  return (
+    <div className="panel relative flex flex-col overflow-hidden p-0">
+      <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <p className="flex items-center gap-2 font-semibold">
+          Diagram Lab <span className="h-2 w-2 rounded-full bg-violet shadow-[0_0_8px_var(--c-violet)]" />
+        </p>
+        <p className="flex items-center gap-1.5 text-xs text-ink-3">
+          <TapIcon /> Tap a shape to explore
+        </p>
+      </div>
+      <div
+        className="relative flex flex-1 flex-col px-5 pb-5"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px), radial-gradient(120% 80% at 100% 100%, rgba(124,58,237,0.22), transparent 60%)",
+          backgroundSize: "26px 26px, 26px 26px, 100% 100%",
+        }}
+      >
+        <svg viewBox="0 0 300 220" className="w-full" role="img" aria-label="Light passes through a lens and a prism and splits into three rays. Tap a shape to see each level.">
+          <defs>
+            <linearGradient id="lab-beam" x1="0" x2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+              <stop offset="0.6" stopColor="#ffffff" stopOpacity="0.9" />
+              <stop offset="1" stopColor="#ffffff" stopOpacity="1" />
+            </linearGradient>
+            <linearGradient id="lab-prism" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#c4b5fd" stopOpacity="0.35" />
+              <stop offset="0.6" stopColor="#7c3aed" stopOpacity="0.25" />
+              <stop offset="1" stopColor="#22d3ee" stopOpacity="0.45" />
+            </linearGradient>
+            <linearGradient id="lab-side" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#a5f3fc" stopOpacity="0.35" />
+              <stop offset="1" stopColor="#0e7490" stopOpacity="0.25" />
+            </linearGradient>
+            <linearGradient id="lab-lens" x1="0" x2="1">
+              <stop offset="0" stopColor="#e0e7ff" stopOpacity="0.15" />
+              <stop offset="0.5" stopColor="#c7d2fe" stopOpacity="0.45" />
+              <stop offset="1" stopColor="#e0e7ff" stopOpacity="0.1" />
+            </linearGradient>
+            {RAYS.map((r) => (
+              <linearGradient key={r.id} id={`lab-cone-${r.id}`} gradientUnits="userSpaceOnUse" x1={ox} y1={oy} x2={r.x} y2={r.y}>
+                <stop offset="0" stopColor={r.color} stopOpacity="0.55" />
+                <stop offset="1" stopColor={r.color} stopOpacity="0" />
+              </linearGradient>
+            ))}
+            <filter id="lab-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <filter id="lab-soft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="5" />
+            </filter>
+          </defs>
+
+          {/* light beam */}
+          <rect x="6" y={oy - 6} width={ox - 10} height="12" rx="6" fill="url(#lab-beam)" opacity="0.35" filter="url(#lab-soft)" />
+          <rect x="6" y={oy - 1.5} width={ox - 10} height="3" rx="1.5" fill="url(#lab-beam)" />
+
+          {/* lens */}
+          <ellipse cx="58" cy={oy} rx="11" ry="34" fill="url(#lab-lens)" stroke="#c7d2fe" strokeOpacity="0.8" strokeWidth="1.6" />
+          <ellipse cx="54" cy={oy} rx="4" ry="30" fill="none" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="1" />
+
+          {/* light cones */}
+          {RAYS.map((r, i) => {
+            const spread = i === on ? 16 : 11;
+            return (
+              <g key={r.id} opacity={i === on ? 1 : 0.8}>
+                <polygon points={`${ox},${oy} ${r.x - 20},${r.y - spread} ${r.x - 20},${r.y + spread}`} fill={`url(#lab-cone-${r.id})`} />
+                <line x1={ox} y1={oy} x2={r.x - 20} y2={r.y} stroke={r.color} strokeWidth={i === on ? 2.2 : 1.6} filter="url(#lab-glow)" />
+                <circle cx={r.x - 20} cy={r.y} r="3" fill={r.color} filter="url(#lab-glow)" />
+              </g>
+            );
+          })}
+
+          {/* glass prism (3D) */}
+          <polygon points="140,62 172,128 158,140" fill="url(#lab-side)" stroke="#a5f3fc" strokeOpacity="0.7" strokeWidth="1.2" />
+          <polygon points="140,62 158,140 104,140" fill="url(#lab-prism)" stroke="#ddd6fe" strokeWidth="1.8" filter="url(#lab-glow)" />
+          <polygon points="140,78 150,132 114,132" fill="none" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="1" />
+          <circle cx={ox} cy={oy} r="6" fill="#ffffff" opacity="0.5" filter="url(#lab-soft)" />
+
+          {/* sparkles */}
+          {[
+            [170, 92],
+            [182, 128],
+            [176, 100],
+            [196, 120],
+          ].map(([x, y], k) => (
+            <circle key={k} cx={x} cy={y} r="0.9" fill="#ffffff" opacity="0.6" />
+          ))}
+
+          {/* shapes */}
+          {RAYS.map((r, i) => (
+            <g
+              key={r.id}
+              onClick={() => setOn(i)}
+              onMouseEnter={() => setOn(i)}
+              style={{ cursor: "pointer" }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Level ${i + 1}: ${r.label}`}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setOn(i)}
+            >
+              <circle cx={r.x} cy={r.y} r="24" fill="transparent" />
+              <RayShape shape={r.shape} x={r.x} y={r.y} color={r.color} lit={i === on} />
             </g>
-          </g>
-        ))}
-      </svg>
-      <p className="text-sm">
-        <span className="font-semibold" style={{ color: ray.color === "#4f46e5" ? "#a5b4fc" : ray.color }}>
-          Level {on + 1}:
-        </span>{" "}
-        <span className="text-ink-2">{ray.label}.</span>
-      </p>
-      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-        <button className="btn btn-primary !py-2 text-sm" onClick={onSnap}>
-          Snap a diagram
-        </button>
-        <button className="chip text-sm" onClick={() => onSample("heart")}>
-          Try the heart
-        </button>
+          ))}
+        </svg>
+
+        <div className="mt-1 inline-flex w-fit items-center gap-2 rounded-full border border-line bg-carbon/80 py-1 pl-1 pr-3 text-sm">
+          <span className="grad rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide text-white">LEVEL {on + 1}</span>
+          <span className="text-ink-2">
+            {ray.label}
+          </span>
+        </div>
+        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+          <button className="btn btn-primary inline-flex items-center gap-2 !py-2 text-sm shadow-[0_0_18px_rgba(124,58,237,0.45)]" onClick={onSnap}>
+            <CameraIcon /> Snap a diagram
+          </button>
+          <button className="chip inline-flex items-center gap-2 text-sm" onClick={() => onSample("heart")}>
+            <HeartIcon /> Try the heart
+          </button>
+        </div>
+        <span className="pointer-events-none absolute bottom-4 right-5 text-xl text-ink-3/60" aria-hidden>
+          ✦
+        </span>
       </div>
     </div>
   );
