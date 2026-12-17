@@ -396,3 +396,35 @@ body {
     animation: none;
   }
 }
+
+/* Where the student tapped on a diagram. */
+.tapmark {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 9999px;
+  border: 2.5px solid #22d3ee;
+  box-shadow: 0 0 0 2px rgba(5, 5, 7, 0.55), 0 0 14px 3px rgba(34, 211, 238, 0.55);
+  pointer-events: none;
+}
+.tapmark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  background: #22d3ee;
+}
+.tapmark.busy {
+  animation: tapbusy 1s ease-in-out infinite;
+}
+@keyframes tapbusy {
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}

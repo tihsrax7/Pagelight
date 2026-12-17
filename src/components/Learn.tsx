@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Stage, { at } from "./Stage";
-import { speak } from "@/lib/image";
-import type { LoadedDiagram, Part } from "@/lib/types";
+import { markTap, speak } from "@/lib/image";
+import type { LoadedDiagram, Part, Point } from "@/lib/types";
+
+type Tapped = { name: string; whatItIs: string; whatItDoes: string; found: boolean };
+type TapState = { point: Point; status: "loading" } | { point: Point; status: "ok"; part: Tapped } | { point: Point; status: "error"; error: string };
+
+/** How close (0 to 1000 scale) a tap must be to a part the AI already found, to open it straight away. */
+const SNAP = 30;
 
 export default function Learn({
   loaded,
@@ -19,6 +25,9 @@ export default function Learn({
   const { diagram } = loaded;
   const [selected, setSelected] = useState<string | null>(null);
   const [flowStep, setFlowStep] = useState(-1);
+  const [tap, setTap] = useState<TapState | null>(null);
+  const cache = useRef(new Map<string, Tapped>());
+  const tapId = useRef(0);
 
   const flow = useMemo(
     () => diagram.parts.filter((p) => p.flowOrder !== null).sort((a, b) => (a.flowOrder ?? 0) - (b.flowOrder ?? 0)),
@@ -39,8 +48,54 @@ export default function Learn({
 
   function pick(p: Part) {
     setFlowStep(-1);
+    setTap(null);
     setSelected(p.id);
     onSeen(p.id);
+  }
+
+  async function tapAt(e: React.MouseEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const y = Math.round(((e.clientY - r.top) / r.height) * 1000);
+    const x = Math.round(((e.clientX - r.left) / r.width) * 1000);
+    // Close to a part we already know? Open it at once.
+    const aspect = loaded.aspect || 1;
+    let near: Part | null = null;
+    let bestD = Infinity;
+    for (const p of diagram.parts) {
+      const dy = (p.point[0] - y) / Math.max(1, aspect);
+      const dx = (p.point[1] - x) * Math.min(1, aspect);
+      const d = Math.hypot(dy, dx);
+      if (d < bestD) {
+        bestD = d;
+        near = p;
+      }
+    }
+    if (near && bestD <= SNAP) return pick(near);
+
+    setFlowStep(-1);
+    setSelected(null);
+    const point: Point = [y, x];
+    const key = `${Math.round(y / 12)},${Math.round(x / 12)}`;
+    const hit = cache.current.get(key);
+    if (hit) return setTap({ point, status: "ok", part: hit });
+    const id = ++tapId.current;
+    setTap({ point, status: "loading" });
+    try {
+      const { full, zoom } = await markTap(loaded.imageSrc, y, x);
+      const res = await fetch("/api/point", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ full, zoom, title: diagram.title, names: diagram.parts.map((p) => p.name) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (id !== tapId.current) return;
+      if (!res.ok || !data.part) throw new Error(data.error || "Could not read that spot. Please tap again.");
+      cache.current.set(key, data.part);
+      setTap({ point, status: "ok", part: data.part });
+    } catch (err) {
+      if (id !== tapId.current) return;
+      setTap({ point, status: "error", error: err instanceof Error ? err.message : "Could not read that spot. Please tap again." });
+    }
   }
 
   function step(dir: 1 | -1) {
@@ -54,6 +109,10 @@ export default function Learn({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div>
+        <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-2">
+          <span className="h-2 w-2 rounded-full bg-cyan shadow-[0_0_8px_var(--c-cyan)]" />
+          Tap the part you want to know about. Any part, even a wire or a line.
+        </p>
         <Stage src={loaded.imageSrc} aspect={loaded.aspect}>
           {playing && (
             <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
@@ -68,19 +127,17 @@ export default function Learn({
               />
             </svg>
           )}
-          {diagram.parts.map((p) => {
-            const active = playing ? flowPart?.id === p.id : selected === p.id;
-            const dim = playing && !trail.some((t) => t.id === p.id);
-            return (
-              <button
-                key={p.id}
-                aria-label={p.name}
-                onClick={() => pick(p)}
-                className={`hotspot ${p.labelSource === "guessed" ? "guessed" : ""} ${active ? "active" : ""} ${dim ? "dim" : ""}`}
-                style={at(p.point)}
-              />
-            );
-          })}
+          {!playing && (
+            <div
+              role="button"
+              tabIndex={-1}
+              aria-label="Tap any part of the diagram to learn about it"
+              className="absolute inset-0 cursor-crosshair"
+              onClick={tapAt}
+            />
+          )}
+          {!playing && part && <div className="tapmark" style={at(part.point)} />}
+          {!playing && tap && <div className={`tapmark ${tap.status === "loading" ? "busy" : ""}`} style={at(tap.point)} />}
           {playing && flowPart && <div className="flowdot" style={at(flowPart.point)} />}
         </Stage>
         {/* The flow caption sits under the picture, never on top of it. */}
@@ -110,7 +167,9 @@ export default function Learn({
         )}
 
         <div className="min-h-[190px] sheet p-5">
-          {part ? (
+          {tap && !part ? (
+            <TapCard tap={tap} />
+          ) : part ? (
             <div key={part.id} className="fly-in">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="serif text-[2rem] leading-tight">{part.name}</h2>
@@ -136,7 +195,8 @@ export default function Learn({
           ) : (
             <div>
               <p className="kicker text-ink/60">How to learn</p>
-              <p className="mt-2 text-xl font-bold leading-snug">Tap any glowing dot on the diagram to see what that part does.</p>
+              <p className="mt-2 text-xl font-bold leading-snug">Tap the part you want to know about.</p>
+              <p className="mt-2 text-ink-2">Tap anywhere on the diagram: a label, a shape, even a plain wire or line. You will see its name, what it is and what it does.</p>
               {diagram.isProcess && <p className="mt-2 text-ink/70">Or press Play the flow to watch it move step by step.</p>}
             </div>
           )}
@@ -170,6 +230,48 @@ export default function Learn({
           </button>
         </div>
       </aside>
+    </div>
+  );
+}
+
+function TapCard({ tap }: { tap: TapState }) {
+  if (tap.status === "loading")
+    return (
+      <div className="fly-in" aria-live="polite">
+        <p className="kicker">Looking at the spot you tapped…</p>
+        <div className="mt-3 h-8 w-2/3 animate-pulse rounded-lg bg-soft" />
+        <div className="mt-3 h-4 w-full animate-pulse rounded bg-soft" />
+        <div className="mt-2 h-4 w-5/6 animate-pulse rounded bg-soft" />
+        <p className="mt-3 text-xs text-ink-3">This takes a few seconds.</p>
+      </div>
+    );
+  if (tap.status === "error")
+    return (
+      <div className="fly-in" aria-live="polite">
+        <p className="font-semibold text-signal">Couldn&apos;t read that spot</p>
+        <p className="mt-1 text-ink-2">{tap.error}</p>
+      </div>
+    );
+  const p = tap.part;
+  return (
+    <div className="fly-in" aria-live="polite">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="serif text-[2rem] leading-tight">{p.name}</h2>
+        {p.found && (
+          <button className="btn btn-ghost shrink-0 px-2.5 py-1.5" onClick={() => speak(`${p.name}. ${p.whatItIs} ${p.whatItDoes}`)} aria-label="Read aloud">
+            <SpeakerIcon />
+          </button>
+        )}
+      </div>
+      {p.found && (
+        <span className="mt-2 inline-flex items-center gap-1.5 border border-dashed border-ink px-2 py-0.5 font-mono text-[11px] uppercase">
+          AI explains · check your book
+        </span>
+      )}
+      <p className="kicker mt-4">What it is</p>
+      <p className="mt-1 text-lg leading-snug">{p.whatItIs}</p>
+      <p className="kicker mt-4">What it does</p>
+      <p className="mt-1 text-lg leading-snug">{p.whatItDoes}</p>
     </div>
   );
 }
