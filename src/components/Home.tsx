@@ -61,10 +61,13 @@ export default function Home({
       {/* Hero */}
       <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-carbon px-3 py-1 text-sm text-ink-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_8px_var(--c-cyan)]" />
-            Free · No sign-up · Classes 6 to 12
-          </span>
+          <p className="flex max-w-xl items-start gap-2 rounded-2xl border border-line bg-carbon px-3.5 py-2 text-[13px] leading-snug text-ink-2">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan shadow-[0_0_8px_var(--c-cyan)]" />
+            <span>
+              <b className="font-semibold text-ink">Where answers come from:</b> Google Gemini AI. Diagrams are read by Gemini 3.5 Flash. If it is busy
+              or slow, we switch to Gemini 3.5 Flash-Lite, which also writes notes, tests and chat answers. Study Room answers come only from your own files.
+            </span>
+          </p>
           <h1 className="serif mt-5 text-[2.6rem] leading-[1.03] md:text-[3.6rem]">
             What do you want to{" "}
             <span className="bg-gradient-to-r from-violet via-indigo to-cyan bg-clip-text text-transparent">study</span> today?
@@ -254,7 +257,7 @@ export default function Home({
       </section>
 
       <footer className="mt-16 border-t border-line pt-5 text-sm text-ink/50">
-        Free. No sign-up. AI by Google Gemini, so always check important facts in your textbook.
+        Classes 6 to 12. AI by Google Gemini, so always check important facts in your textbook.
       </footer>
     </main>
   );

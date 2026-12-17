@@ -38,7 +38,7 @@ export default function Revise({
   return (
     <main className="mx-auto max-w-5xl px-4 pb-24 pt-6 md:px-6">
       <h1 className="serif text-[2.4rem] leading-tight md:text-5xl">Revise and see progress</h1>
-      <p className="mt-1 text-ink/65">Everything here is saved on this device. No sign-up needed.</p>
+      <p className="mt-1 text-ink/65">Everything here is saved on this device.</p>
 
       <div className="mt-5 flex flex-wrap gap-2" role="tablist">
         {(
