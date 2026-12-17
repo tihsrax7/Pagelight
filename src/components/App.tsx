@@ -10,7 +10,8 @@ import DoubtDesk from "./DoubtDesk";
 import Revise, { type ReviseTab } from "./Revise";
 import { PATH } from "./StudyPath";
 import { addRecent } from "@/lib/recent";
-import { shrinkImage } from "@/lib/image";
+import { shrinkImage, svgToJpeg } from "@/lib/image";
+import type { LoadedDiagram } from "@/lib/types";
 import { SAMPLES } from "@/lib/samples";
 
 type Screen = { name: "home" } | StudyState | { name: "room" } | { name: "revise"; tab: ReviseTab };
@@ -101,6 +102,34 @@ export default function App() {
     patchStudy({ scan: undefined, loaded: { diagram: s.diagram, imageSrc: s.src, aspect: s.aspect, sampleId: s.id, lie: s.lie } });
   }
 
+  async function drawTopic(topic: string, subject?: string) {
+    patchStudy({ scan: { imageSrc: "", aspect: 2, drawing: true }, loaded: undefined, step: 3, level: "learn" });
+    const key = `pagelight:drawn:${topic.toLowerCase()}`;
+    try {
+      let data: { svg?: string; diagram?: LoadedDiagram["diagram"]; error?: string } | null = null;
+      try {
+        data = JSON.parse(localStorage.getItem(key) ?? "null");
+      } catch {}
+      if (!data?.svg || !data.diagram) {
+        const res = await fetch("/api/draw", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ topic, subject }),
+        });
+        data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.svg || !data.diagram) throw new Error(data?.error || "Something went wrong. Please try again.");
+        try {
+          localStorage.setItem(key, JSON.stringify({ svg: data.svg, diagram: data.diagram }));
+        } catch {}
+      }
+      const pic = await svgToJpeg(data.svg!);
+      patchStudy({ scan: undefined, loaded: { diagram: { ...data.diagram!, drawn: true }, imageSrc: pic.dataUrl, aspect: pic.aspect } });
+    } catch (e) {
+      const message = e instanceof Error && e.message !== "Failed to fetch" ? e.message : "No internet connection. Please try again.";
+      patchStudy({ scan: { imageSrc: "", aspect: 2, drawing: true, error: message } });
+    }
+  }
+
   async function readPhoto(file: File) {
     setLastFile(file);
     let shrunk: { dataUrl: string; aspect: number };
@@ -181,8 +210,9 @@ export default function App() {
           go={goStudy}
           onPhoto={readPhoto}
           onSample={openSample}
-          onRetry={lastFile ? () => readPhoto(lastFile) : undefined}
+          onRetry={screen.scan?.drawing && screen.topic ? () => drawTopic(screen.topic!, screen.subject) : lastFile ? () => readPhoto(lastFile) : undefined}
           onChangeTopic={goHome}
+          onDraw={(t) => drawTopic(t, screen.subject)}
         />
       )}
       {screen.name === "room" && <StudyRoom />}

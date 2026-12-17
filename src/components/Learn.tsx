@@ -109,6 +109,12 @@ export default function Learn({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div>
+        {diagram.summary && (
+          <div className="mb-4 rounded-2xl border border-line bg-card p-4">
+            <p className="kicker">About this diagram · drawn by Pagelight AI</p>
+            <p className="mt-1 leading-relaxed">{diagram.summary}</p>
+          </div>
+        )}
         <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-2">
           <span className="h-2 w-2 rounded-full bg-cyan shadow-[0_0_8px_var(--c-cyan)]" />
           Tap the part you want to know about. Any part, even a wire or a line.
@@ -181,7 +187,7 @@ export default function Learn({
                   <SpeakerIcon />
                 </button>
               </div>
-              <SourceTag source={part.labelSource} />
+              <SourceTag source={part.labelSource} drawn={diagram.drawn} />
               <p className="mt-3 text-lg leading-snug">{part.oneLine}</p>
               <div className="mt-5 flex gap-3">
                 <button className="btn btn-ghost px-3 py-1.5 text-sm" onClick={() => step(-1)}>
@@ -276,7 +282,13 @@ function TapCard({ tap }: { tap: TapState }) {
   );
 }
 
-export function SourceTag({ source }: { source: "printed" | "guessed" }) {
+export function SourceTag({ source, drawn }: { source: "printed" | "guessed"; drawn?: boolean }) {
+  if (drawn)
+    return (
+      <span className="mt-2 inline-flex items-center gap-1.5 border border-dashed border-ink px-2 py-0.5 font-mono text-[11px] uppercase">
+        Drawn by Pagelight AI · check your book
+      </span>
+    );
   return source === "printed" ? (
     <span className="mt-2 inline-flex items-center gap-1.5 border border-ink bg-lime/50 px-2 py-0.5 font-mono text-[11px] uppercase">
       Printed on your page

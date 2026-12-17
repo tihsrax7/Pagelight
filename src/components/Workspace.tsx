@@ -19,7 +19,7 @@ export type StudyState = {
   step: number;
   level: Tab;
   loaded?: LoadedDiagram;
-  scan?: { imageSrc: string; aspect: number; error?: string };
+  scan?: { imageSrc: string; aspect: number; error?: string; drawing?: boolean };
 };
 
 export default function Workspace({
@@ -29,6 +29,7 @@ export default function Workspace({
   onSample,
   onRetry,
   onChangeTopic,
+  onDraw,
 }: {
   s: StudyState;
   go: (patch: Partial<StudyState>) => void;
@@ -36,6 +37,7 @@ export default function Workspace({
   onSample: (id: string) => void;
   onRetry?: () => void;
   onChangeTopic: () => void;
+  onDraw: (topic: string) => void;
 }) {
   const [visited, setVisited] = useState<Set<number>>(() => new Set([s.step]));
   const [chatOpen, setChatOpen] = useState(false);
@@ -141,9 +143,9 @@ export default function Workspace({
             )}
 
             {diagramStep && s.scan && (
-              <Scan imageSrc={s.scan.imageSrc} aspect={s.scan.aspect} error={s.scan.error} onRetry={onRetry} onCancel={() => go({ scan: undefined })} />
+              <Scan imageSrc={s.scan.imageSrc} aspect={s.scan.aspect} error={s.scan.error} drawing={s.scan.drawing} onRetry={onRetry} onCancel={() => go({ scan: undefined })} />
             )}
-            {diagramStep && !s.scan && !s.loaded && <SnapPanel topic={topic} step={s.step} onPhoto={onPhoto} onSample={onSample} />}
+            {diagramStep && !s.scan && !s.loaded && <SnapPanel topic={topic} step={s.step} onPhoto={onPhoto} onSample={onSample} onDraw={onDraw} />}
             {s.loaded && (
               <div hidden={!diagramStep || !!s.scan}>
                 <DiagramView
@@ -215,11 +217,13 @@ function SnapPanel({
   step,
   onPhoto,
   onSample,
+  onDraw,
 }: {
   topic?: string;
   step: number;
   onPhoto: (f: File) => void;
   onSample: (id: string) => void;
+  onDraw: (topic: string) => void;
 }) {
   const cam = useRef<HTMLInputElement>(null);
   const up = useRef<HTMLInputElement>(null);
@@ -230,7 +234,19 @@ function SnapPanel({
   };
   return (
     <div>
-      <h1 className="serif text-4xl leading-tight">{topic ? `Snap the diagram for ${topic}` : "Snap a diagram"}</h1>
+      {topic && (
+        <div className="cmdbar mb-8 rounded-2xl p-5">
+          <p className="kicker">No diagram with you?</p>
+          <h2 className="serif mt-1 text-3xl leading-tight">Let Pagelight draw {topic} for you</h2>
+          <p className="mt-2 max-w-xl text-ink-2">
+            The AI draws a labelled diagram and explains it. Then tap any part to learn it, and test yourself on it.
+          </p>
+          <button className="btn btn-primary mt-4" onClick={() => onDraw(topic)}>
+            ✦ Draw the diagram
+          </button>
+        </div>
+      )}
+      <h1 className="serif text-4xl leading-tight">{topic ? `Or snap the diagram from your book` : "Snap a diagram"}</h1>
       <p className="mt-2 max-w-xl text-ink/70">
         {step === 4 ? "To test yourself on a diagram, add it first. " : ""}
         Take a photo of a labelled diagram from your book. Pagelight finds every part, then you learn it and test yourself.

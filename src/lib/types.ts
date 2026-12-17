@@ -21,6 +21,10 @@ export type Diagram = {
   subject: string;
   isProcess: boolean;
   parts: Part[];
+  /** A short explanation, for diagrams Pagelight drew itself. */
+  summary?: string;
+  /** True when Pagelight drew the diagram for a typed topic. */
+  drawn?: boolean;
 };
 
 export type LoadedDiagram = {

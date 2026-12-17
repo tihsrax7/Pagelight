@@ -1,0 +1,110 @@
+import { GeminiError, generateJson } from "@/lib/gemini";
+import { composeDiagram, DRAW_H, DRAW_W, sanitizeShapes, type RawPart } from "@/lib/drawsvg";
+
+export const maxDuration = 120;
+
+const SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    ok: { type: "BOOLEAN" },
+    title: { type: "STRING" },
+    subject: { type: "STRING" },
+    summary: { type: "STRING" },
+    isProcess: { type: "BOOLEAN" },
+    shapes: { type: "STRING" },
+    parts: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          x: { type: "INTEGER" },
+          y: { type: "INTEGER" },
+          oneLine: { type: "STRING" },
+          flowOrder: { type: "INTEGER", nullable: true },
+          flowCaption: { type: "STRING", nullable: true },
+        },
+        required: ["name", "x", "y", "oneLine"],
+        propertyOrdering: ["name", "x", "y", "oneLine", "flowOrder", "flowCaption"],
+      },
+    },
+  },
+  required: ["ok", "title", "subject", "summary", "isProcess", "shapes", "parts"],
+  propertyOrdering: ["ok", "title", "subject", "summary", "isProcess", "shapes", "parts"],
+};
+
+function prompt(topic: string, subject: string) {
+  return `You are a textbook illustrator for Indian school students (classes 6 to 12, NCERT level).
+Draw the standard textbook diagram for this topic: "${topic}"${subject ? ` (subject: ${subject})` : ""}.
+If the topic has no sensible diagram, or is not a school topic, set ok false and leave the rest empty.
+
+Rules for "shapes":
+- Plain SVG elements only, with NO <svg> wrapper: rect, circle, ellipse, line, polyline, polygon, path, g, defs, linearGradient, radialGradient, stop, marker.
+- NO text at all (no <text>). Labels are added later by the app.
+- Everything must fit inside x 0 to ${DRAW_W} and y 0 to ${DRAW_H}. Use most of that space. Keep a clear, simple, accurate textbook look.
+- Use soft, clear fill colours (like a coloured NCERT figure) with dark outlines (stroke-width 3). Use arrows (a marker) for any flow or direction.
+- Draw every part that you list below, so each part is clearly visible.
+
+Rules for "parts" (5 to 12 parts):
+- name: the correct textbook name, at most 4 words.
+- x, y: a point ON that part in the drawing (same 0 to ${DRAW_W} by 0 to ${DRAW_H} space), where a label line should touch it.
+- oneLine: what it is or does, in at most 16 simple words, for a 14 year old.
+- flowOrder and flowCaption: only if the diagram shows an order of steps (flow of blood, current, a cycle, light rays). Otherwise null.
+Also give: a short title, the subject, isProcess, and "summary": 2 or 3 simple sentences that explain what the diagram shows and how it works.`;
+}
+
+export async function POST(request: Request) {
+  let topic = "";
+  let subject = "";
+  try {
+    const body = await request.json();
+    topic = typeof body.topic === "string" ? body.topic.trim().slice(0, 120) : "";
+    subject = typeof body.subject === "string" ? body.subject.trim().slice(0, 40) : "";
+  } catch {
+    return Response.json({ error: "Bad request." }, { status: 400 });
+  }
+  if (!topic) return Response.json({ error: "Type a topic first." }, { status: 400 });
+
+  try {
+    const { json, notes } = await generateJson([{ text: prompt(topic, subject) }], SCHEMA, 16384);
+    const r = (json ?? {}) as Record<string, unknown>;
+    const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    if (r.ok === false) return Response.json({ error: "I couldn't find a school diagram for this topic. Try a science or geography topic." }, { status: 422 });
+    const shapes = sanitizeShapes(s(r.shapes, 60000));
+    const seen = new Set<string>();
+    const raw: RawPart[] = [];
+    for (const item of Array.isArray(r.parts) ? r.parts : []) {
+      const p = (item ?? {}) as Record<string, unknown>;
+      const name = s(p.name, 40);
+      const x = Number(p.x);
+      const y = Number(p.y);
+      if (!name || !Number.isFinite(x) || !Number.isFinite(y) || seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      const fo = Number(p.flowOrder);
+      const flowOrder = Number.isFinite(fo) && fo > 0 ? Math.round(fo) : null;
+      raw.push({
+        name,
+        x: Math.max(0, Math.min(DRAW_W, Math.round(x))),
+        y: Math.max(0, Math.min(DRAW_H, Math.round(y))),
+        oneLine: s(p.oneLine, 200),
+        flowOrder,
+        flowCaption: flowOrder ? s(p.flowCaption, 120) || null : null,
+      });
+      if (raw.length >= 12) break;
+    }
+    if (shapes.length < 50 || raw.length < 3) return Response.json({ error: "The AI couldn't draw this one well. Please try again." }, { status: 502 });
+    // Flow numbers as 1, 2, 3 with no gaps.
+    raw.filter((p) => p.flowOrder !== null).sort((a, b) => (a.flowOrder ?? 0) - (b.flowOrder ?? 0)).forEach((p, i) => (p.flowOrder = i + 1));
+    const { svg, diagram } = composeDiagram(shapes, raw, {
+      title: s(r.title, 80) || topic,
+      subject: s(r.subject, 30) || subject || "Science",
+      isProcess: Boolean(r.isProcess),
+    });
+    diagram.summary = s(r.summary, 600);
+    return Response.json({ svg, diagram, notes });
+  } catch (e) {
+    if (e instanceof GeminiError) return Response.json({ error: e.message, detail: e.detail }, { status: e.status });
+    console.error(e);
+    return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+  }
+}
