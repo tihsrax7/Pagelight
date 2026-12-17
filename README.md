@@ -54,4 +54,4 @@ Get a free key at Google AI Studio. The key lives only in `.env.local` or in Ver
 - **Gemini** powers the app: it reads the diagram photo.
 - **Claude** (Anthropic) helped us plan the idea and write the code.
 - PDF reading uses [pdf.js](https://github.com/mozilla/pdf.js) by Mozilla (Apache 2.0). `public/pdf.worker.min.mjs` is copied from the pdfjs-dist package.
-- The home page illustration (lamp over an open book) was picked by our team. Source: to be added.
+- The home page lamp-and-book picture and the page emblem logo came from our "Midnight Obsidian" design brief and look AI-generated (Google Gemini). Exact source to be confirmed by the team.

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Home from "./Home";
 import TopBar from "./TopBar";
+import QuickSearch from "./QuickSearch";
 import Workspace, { type StudyState } from "./Workspace";
 import StudyRoom from "./StudyRoom";
 import DoubtDesk from "./DoubtDesk";
@@ -21,6 +22,18 @@ export default function App() {
   const [nav, setNav] = useState<{ stack: Screen[]; i: number }>({ stack: [{ name: "home" }], i: 0 });
   const [lastFile, setLastFile] = useState<File | null>(null);
   const [homeChat, setHomeChat] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((o) => !o);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const screen = nav.stack[nav.i];
 
   useEffect(() => {
@@ -72,6 +85,10 @@ export default function App() {
     addRecent({ kind: "topic", title: topic, subject });
     push({ name: "study", topic, subject, step: 2, level: "learn" });
   };
+  const goLibrary = () => {
+    if (screen.name !== "home") push({ name: "home" });
+    setTimeout(() => document.getElementById("library")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  };
   const snap = () => push({ name: "study", step: 3, level: "learn", topic: screen.name === "study" ? screen.topic : undefined });
 
   async function openSample(id: string) {
@@ -119,10 +136,42 @@ export default function App() {
 
   return (
     <>
-      <TopBar canBack={nav.i > 0} onBack={back} onHome={goHome} onRoom={goRoom} onRevise={() => goRevise()} crumbs={crumbs} />
+      <TopBar
+        canBack={nav.i > 0}
+        onBack={back}
+        onHome={goHome}
+        onRoom={goRoom}
+        onRevise={() => goRevise()}
+        onDiagram={snap}
+        onLibrary={goLibrary}
+        onSearch={() => setSearchOpen(true)}
+        active={screen.name === "study" ? (screen.step === 3 || screen.step === 4 ? "diagram" : "study") : screen.name}
+        crumbs={crumbs}
+      />
+      <QuickSearch
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onTopic={openTopic}
+        actions={[
+          { label: "Open the Study Room", hint: "Your PDFs and notes", run: goRoom },
+          { label: "Snap a diagram", hint: "Diagram Lab", run: snap },
+          { label: "Revise today", hint: "Revise", run: () => goRevise("today") },
+          { label: "Flash cards", hint: "Revise", run: () => goRevise("cards") },
+          { label: "My progress", hint: "Revise", run: () => goRevise("progress") },
+          { label: "Ask a doubt", hint: "AI tutor", run: () => (screen.name !== "home" && push({ name: "home" }), setHomeChat(true)) },
+        ]}
+      />
       {screen.name === "home" && (
         <>
-          <Home onTopic={openTopic} onSnap={snap} onSample={openSample} onRoom={goRoom} onRevise={() => goRevise()} onAsk={() => setHomeChat(true)} />
+          <Home
+            onTopic={openTopic}
+            onSnap={snap}
+            onSample={openSample}
+            onRoom={goRoom}
+            onRevise={goRevise}
+            onSearch={() => setSearchOpen(true)}
+            onAsk={() => setHomeChat(true)}
+          />
           <DoubtDesk open={homeChat} onOpenChange={setHomeChat} />
         </>
       )}

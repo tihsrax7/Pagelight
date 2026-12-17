@@ -20,8 +20,13 @@ export default function Revise({
   const [cardTopic, setCardTopic] = useState<{ title: string; subject?: string } | null>(null);
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
-    setP(getProgress());
+    const pr = getProgress();
+    setP(pr);
     setReady(true);
+    if (tab === "cards" && !cardTopic) {
+      const first = dueForRevision(pr)[0]?.t ?? Object.values(pr.topics).sort((a, b) => b.lastAt - a.lastAt)[0];
+      if (first) setCardTopic(first);
+    }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [tab, cardTopic]);
 

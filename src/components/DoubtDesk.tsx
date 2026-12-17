@@ -70,22 +70,31 @@ export default function DoubtDesk({
     <div className={docked ? "xl:hidden" : ""}>
     <button
       onClick={() => onOpenChange(true)}
-      className={`btn btn-primary fixed bottom-4 right-4 z-40 shadow-[0_12px_30px_-10px_rgba(22,61,51,0.7)] md:bottom-6 md:right-6`}
+      className="cmdbar fixed bottom-4 right-4 z-40 flex items-center gap-2.5 rounded-2xl px-4 py-3 text-left font-semibold text-ink transition hover:-translate-y-0.5 md:bottom-6 md:right-6"
     >
-      <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-lamp" /> Ask a doubt
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-cyan)" strokeWidth="2" aria-hidden>
+        <path d="M4 5h16v11H9l-5 4z" strokeLinejoin="round" />
+        <path d="M8 9.5h8M8 12.5h5" />
+      </svg>
+      <span>
+        Ask a doubt
+        <span className="block text-xs font-normal text-ink-2">AI tutor, simple answers</span>
+      </span>
     </button>
     </div>
   );
+  // A slide-over drawer from the right (a bottom sheet on small phones).
   const floating =
-    "fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-card shadow-[0_-20px_50px_-20px_rgba(29,27,23,0.45)] md:inset-x-auto md:bottom-6 md:right-6 md:h-[560px] md:w-[400px] md:rounded-2xl";
+    "fixed z-50 flex flex-col overflow-hidden border-line bg-card shadow-[-30px_0_60px_-20px_rgba(0,0,0,0.6)] inset-x-0 bottom-0 max-h-[88dvh] rounded-t-2xl border-t sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:max-h-none sm:w-[420px] sm:rounded-none sm:rounded-l-2xl sm:border-l drawer-in";
   const dockedWide =
-    "xl:static xl:z-auto xl:flex xl:flex-col xl:h-full xl:overflow-hidden xl:border xl:border-line xl:bg-card xl:max-h-none xl:w-auto xl:rounded-[18px] xl:shadow-none";
+    "xl:static xl:z-auto xl:flex xl:flex-col xl:h-full xl:inset-auto xl:animate-none xl:overflow-hidden xl:border xl:border-line xl:bg-card xl:max-h-none xl:w-auto xl:rounded-[18px] xl:shadow-none";
 
   if (!open && !docked) return fab;
 
   return (
     <>
     {!open && fab}
+    {open && <div className={`fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] ${docked ? "xl:hidden" : ""}`} onClick={() => onOpenChange(false)} />}
     <div className={docked ? `${open ? floating : "hidden"} ${dockedWide}` : floating}>
       <div className="flex items-center justify-between border-b border-line grad px-4 py-3 text-on-forest">
         <div>

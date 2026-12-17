@@ -12,10 +12,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f5fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0f1d" },
-  ],
+  themeColor: "#050507",
   width: "device-width",
   initialScale: 1,
 };
@@ -27,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Set light or dark mode before the page paints, so it never flashes. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("pagelight:theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("pagelight:theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){}`,
           }}
         />
       </head>

@@ -9,6 +9,12 @@
   --color-line: var(--c-line);
   --color-ink: var(--c-ink);
   --color-on-forest: var(--c-on-forest);
+  --color-carbon: var(--c-carbon);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+  --color-violet: var(--c-violet);
+  --color-indigo: var(--c-indigo);
+  --color-cyan: var(--c-cyan);
   /* lamp light: the glow on the page */
   --color-lime: var(--c-lamp);
   --color-lamp: var(--c-lamp);
@@ -20,50 +26,62 @@
   --font-mono: var(--font-mono);
 }
 
-/* Light mode */
+/* Midnight Obsidian (default) */
 :root {
-  --c-paper: #f4f6ff;
-  --c-card: #ffffff;
-  --c-soft: #e9edff;
-  --c-good: #dcf3e4;
-  --c-line: #dde2f5;
-  --c-ink: #0f172a;
-  --c-forest: #2a4dff;
-  --c-violet: #7a2cff;
-  --c-coral: #ff5d73;
-  --c-grad-a: #2a4dff;
-  --c-grad-b: #7a2cff;
-  --c-on-forest: #ffffff;
-  --c-lamp: #00c2ff;
-  --c-signal: #e0503a;
-  --c-hero-a: #1d3bff;
-  --c-hero-b: #6f2bff;
-  --c-blob-a: #dbe3ff;
-  --c-blob-b: #f1e3ff;
-  color-scheme: light;
-}
-
-/* Dark mode */
-[data-theme="dark"] {
-  --c-paper: #070b1a;
-  --c-card: #0f1631;
-  --c-soft: #18214a;
-  --c-good: #173b2a;
-  --c-line: #232d5c;
-  --c-ink: #e6ecf7;
-  --c-forest: #7c95ff;
-  --c-violet: #b18cff;
-  --c-coral: #ff7a8f;
-  --c-grad-a: #3654ff;
+  --c-paper: #050507; /* void */
+  --c-carbon: #0b0b10; /* carbon surface */
+  --c-card: #111118; /* card surface */
+  --c-soft: #181822;
+  --c-good: #0e3a3f;
+  --c-line: #1e1e2a; /* hairline */
+  --c-ink: #f4f4f6; /* primary text */
+  --c-ink-2: #8e8ea0; /* secondary text */
+  --c-ink-3: #5c5c6e; /* muted labels */
+  --c-forest: #7c3aed; /* electric violet */
+  --c-violet: #7c3aed;
+  --c-indigo: #4f46e5;
+  --c-cyan: #06b6d4;
+  --c-coral: #fb7185;
+  --c-grad-a: #4f46e5;
   --c-grad-b: #7c3aed;
   --c-on-forest: #ffffff;
-  --c-lamp: #22d3ee;
-  --c-signal: #ff7461;
-  --c-hero-a: #1a2fb8;
-  --c-hero-b: #5320b8;
-  --c-blob-a: rgba(60, 90, 255, 0.18);
-  --c-blob-b: rgba(150, 70, 255, 0.14);
+  --c-lamp: #06b6d4;
+  --c-signal: #f43f5e;
+  --c-hero-a: #0b0b10;
+  --c-hero-b: #111118;
+  --c-blob-a: rgba(124, 58, 237, 0.16);
+  --c-blob-b: rgba(6, 182, 212, 0.1);
+  --c-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color-scheme: dark;
+}
+
+/* Light mode (optional, from the toggle) */
+[data-theme="light"] {
+  --c-paper: #f6f6fb;
+  --c-carbon: #ffffff;
+  --c-card: #ffffff;
+  --c-soft: #efeefa;
+  --c-good: #d9f4f8;
+  --c-line: #e4e3ef;
+  --c-ink: #0b0b10;
+  --c-ink-2: #55556a;
+  --c-ink-3: #8e8ea0;
+  --c-forest: #6d28d9;
+  --c-violet: #7c3aed;
+  --c-indigo: #4f46e5;
+  --c-cyan: #0891b2;
+  --c-coral: #e11d48;
+  --c-grad-a: #4f46e5;
+  --c-grad-b: #7c3aed;
+  --c-on-forest: #ffffff;
+  --c-lamp: #06b6d4;
+  --c-signal: #e11d48;
+  --c-hero-a: #ffffff;
+  --c-hero-b: #ffffff;
+  --c-blob-a: rgba(124, 58, 237, 0.1);
+  --c-blob-b: rgba(6, 182, 212, 0.08);
+  --c-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color-scheme: light;
 }
 
 html,
@@ -90,6 +108,7 @@ body {
 /* A white panel, like a page on the desk */
 .panel {
   background: var(--c-card);
+  box-shadow: var(--c-highlight);
   border: 1px solid var(--color-line);
   border-radius: 18px;
 }
@@ -120,9 +139,34 @@ body {
 
 body {
   background-image:
-    radial-gradient(900px 420px at 8% -8%, var(--c-blob-a), transparent 70%),
-    radial-gradient(800px 380px at 100% 0%, var(--c-blob-b), transparent 70%);
+    radial-gradient(900px 520px at 0% 100%, var(--c-blob-a), transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, var(--c-blob-b), transparent 70%);
+  background-attachment: fixed;
   background-repeat: no-repeat;
+}
+
+/* Glass bar */
+.glass {
+  background: color-mix(in srgb, var(--c-carbon) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+/* Command bar: violet-to-cyan glowing ring */
+.cmdbar {
+  background:
+    linear-gradient(var(--c-carbon), var(--c-carbon)) padding-box,
+    linear-gradient(90deg, var(--c-cyan), var(--c-violet)) border-box;
+  border: 1.5px solid transparent;
+  box-shadow: 0 0 28px -8px rgba(124, 58, 237, 0.55), 0 0 22px -10px rgba(6, 182, 212, 0.5);
+}
+.kbd {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  border: 1px solid var(--color-line);
+  background: var(--c-soft);
+  border-radius: 6px;
+  padding: 1px 6px;
+  color: var(--c-ink-2);
 }
 
 .serif {
@@ -135,12 +179,13 @@ body {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--c-ink) 58%, transparent);
+  color: var(--c-ink-3);
 }
 
 /* A sheet of paper lying on the desk */
 .sheet {
   background: var(--c-card);
+  box-shadow: var(--c-highlight);
   border: 1px solid var(--color-line);
   border-radius: 14px;
   overflow: hidden;
@@ -300,6 +345,20 @@ body {
   }
   to {
     top: 89%;
+  }
+}
+
+.drawer-in {
+  animation: drawerin 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes drawerin {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
   }
 }
 
